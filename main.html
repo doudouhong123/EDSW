@@ -226,6 +226,7 @@
         .frame-slot {
             position: relative; flex: 1 1 0; min-width: 0; max-width: 320px;   /* 用掉 iPad 右邊剩下的寬度，但不超出畫面 */
             margin-bottom: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+            order: -1;   /* 相框放在 iPad 左邊（修改） */
         }
         .frame-mover { position: relative; }
         .frame-mover::after {   /* 桌上的陰影 */
@@ -250,12 +251,12 @@
         .frame.black .mat { box-shadow: none; }
         /* 換相框的手 */
         .hand {
-            position: absolute; z-index: 5; top: 50%; left: calc(100% - 30px);
+            position: absolute; z-index: 5; top: 50%; right: calc(100% - 30px);   /* 手從左邊伸進來（修改） */
             width: 160px; height: 66px; margin-top: -33px;
-            transform: translateX(120vw); pointer-events: none;
+            transform: translateX(-120vw); pointer-events: none;
             filter: drop-shadow(calc(var(--sx) * 0.3) 5px 6px rgba(30,20,10,0.3));
         }
-        .hand svg { display: block; width: 100%; height: 100%; }
+        .hand svg { display: block; width: 100%; height: 100%; transform: scaleX(-1); }   /* 左右翻轉，指尖朝右勾住相框 */
 
         /* ══════════ 提示框（紙卡＋木板按鍵，與其他頁一致）══════════ */
         .qr-overlay, .confirm-overlay, .msg-overlay, .return-overlay, .remind-overlay {
@@ -391,7 +392,7 @@
     </div>
 </div>
 
-<!-- ══ 書桌：中間 iPad，右邊相片框 ══ -->
+<!-- ══ 書桌：左邊相片框，右邊 iPad ══ -->
 <div class="desk">
     <div class="items">
         <div class="ipad">
@@ -1268,7 +1269,7 @@
             const nextPhoto = pickOther(IDX, curPhoto);
             const nextStyle = pickOther(STYLES, curStyle);
             if (reduce) { apply(nextPhoto, nextStyle); busy = false; return; }
-            const off = Math.max(200, innerWidth - slot.getBoundingClientRect().left + 40);
+            const off = -Math.max(200, slot.getBoundingClientRect().right + 40);   // 往左邊移出畫面（修改）
             const IN = 'cubic-bezier(.2,.7,.3,1)', OUT = 'cubic-bezier(.5,0,.75,0)';
             const go = (el, from, to, dur, easing) => el.animate([{ transform: from }, { transform: to }], { duration: dur, easing, fill: 'forwards' }).finished;
             // 1. 手伸進來，抓住相框
@@ -1277,7 +1278,7 @@
             // 2. 連同相框一起拿走
             await Promise.all([
                 go(hand,  'translateX(0)', `translateX(${off}px)`, 460, OUT),
-                go(mover, 'translateX(0) rotate(0)', `translateX(${off}px) rotate(5deg)`, 460, OUT)
+                go(mover, 'translateX(0) rotate(0)', `translateX(${off}px) rotate(-5deg)`, 460, OUT)
             ]);
             // 3. 換一個相框、換一張照片
             apply(nextPhoto, nextStyle);
@@ -1285,7 +1286,7 @@
             // 4. 放上新的相框
             await Promise.all([
                 go(hand,  `translateX(${off}px)`, 'translateX(0)', 560, IN),
-                go(mover, `translateX(${off}px) rotate(-4deg)`, 'translateX(0) rotate(0)', 560, IN)
+                go(mover, `translateX(${off}px) rotate(4deg)`, 'translateX(0) rotate(0)', 560, IN)
             ]);
             mover.animate([{ transform: 'translateY(-3px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-in' });
             await wait(150);
