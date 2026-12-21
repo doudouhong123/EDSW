@@ -364,6 +364,8 @@
     .chalkboard .cb-line .who .pr { color: #f6c98a; font-weight: 700; }   /* 品項價錢（新增） */
     .chalkboard .cb-line .opt { color: #bfe0f0; font-size: 0.8rem; margin-left: 6px; }
     .chalkboard .cb-empty { text-align: center; color: rgba(238,240,232,0.6); padding: 8px 0; }
+    /* 社區醫學（2040 帳號）另外的黑板（新增） */
+    .chalkboard .cb-title .cb-unit { font-size: 0.82em; letter-spacing: 0.06em; color: #f3e3a8; }
     .chalkboard .save-msg { color: rgba(238,240,232,0.85); }
     .chalkboard + .chalkboard { margin-top: 12px; }
 
@@ -1318,6 +1320,18 @@
   }
 
   /* ── 餐點整理 ── */
+  // ── 社區醫學（2040 帳號）的訂單（新增）──
+  //  前台用 2040 登入訂餐時，名字會存成「姓名（社區醫學科）」
+  const SM_RE  = /\s*[（(]社區醫學科[）)]\s*$/;
+  const isSM   = name => SM_RE.test(String(name || ''));
+  const smBase = name => String(name || '').replace(SM_RE, '').trim();
+  const smName = name => isSM(name) ? smBase(name) + ' 社醫' : String(name || '');   // 存進 Sheet 用
+  // 分成本科、社區醫學兩組，各自照品項排序
+  function splitSM(list, sortKey) {
+    const by = (a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW');
+    return [list.filter(r => !isSM(r.name)).sort(by), list.filter(r => isSM(r.name)).sort(by)];
+  }
+
   async function showArrangement() {
     const btn  = document.getElementById('btn-summary');
     const rows = btn._rows || [];
@@ -1337,37 +1351,38 @@
       return '4' + s; // 其他（中文等）
     }
 
-    // ── 午餐整理 ──
-    const lunchRows = rows.filter(r => r.lunchItem).map(r => ({ item: r.lunchItem, name: r.name }));
-    lunchRows.sort((a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW'));
+    // 本科、社區醫學（2040 帳號）分開（修改）
+    const [lunchView, lunchSM] = splitSM(rows.filter(r => r.lunchItem).map(r => ({ item: r.lunchItem, name: r.name, price: r.lunchPrice })), sortKey);
+    const [drinkView, drinkSM] = splitSM(rows.filter(r => r.drinkItem).map(r => ({ item: r.drinkItem, sugar: r.sugar, ice: r.ice, name: r.name, price: r.drinkPrice })), sortKey);
 
-    // ── 飲料整理 ──
-    const drinkRows = rows.filter(r => r.drinkItem).map(r => ({ item: r.drinkItem, sugar: r.sugar, ice: r.ice, name: r.name }));
-    drinkRows.sort((a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW'));
+    // ── 午餐整理、飲料整理：寫入 Google Sheet（本科在前、社醫在後，社醫的名字存成「姓名 社醫」）──
+    const lunchRows = [...lunchView, ...lunchSM].map(r => ({ item: r.item, name: smName(r.name) }));
+    const drinkRows = [...drinkView, ...drinkSM].map(r => ({ item: r.item, sugar: r.sugar, ice: r.ice, name: smName(r.name) }));
 
-    // 黑板上顯示用：多帶價錢（新增）；寫入 Google Sheet 的資料維持原樣
-    const lunchView = rows.filter(r => r.lunchItem).map(r => ({ item: r.lunchItem, name: r.name, price: r.lunchPrice }));
-    lunchView.sort((a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW'));
-    const drinkView = rows.filter(r => r.drinkItem).map(r => ({ item: r.drinkItem, sugar: r.sugar, ice: r.ice, name: r.name, price: r.drinkPrice }));
-    drinkView.sort((a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW'));
-    // 名字前面加上價錢，中間空一格（新增）
+    // 名字前面加上價錢，中間空一格；社區醫學的黑板只寫姓名
     const whoWithPrice = r => {
       const p = String(r.price ?? '').trim();
-      return (p ? `<span class="pr">$${esc(p)}</span> ` : '') + esc(r.name);
+      return (p ? `<span class="pr">$${esc(p)}</span> ` : '') + esc(isSM(r.name) ? smBase(r.name) : r.name);
     };
+    const lunchLine = r => `<div class="cb-line"><span>${esc(r.item)}</span><span class="who">${whoWithPrice(r)}</span></div>`;
+    const drinkLine = r => `<div class="cb-line"><span>${esc(r.item)}<span class="opt">${esc([r.sugar, r.ice].filter(Boolean).join('／'))}</span></span><span class="who">${whoWithPrice(r)}</span></div>`;
+    // 社區醫學的黑板：有資料才出現
+    const smBoards =
+      (lunchSM.length ? `<div class="chalkboard"><div class="cb-title lunch">午餐整理<span class="cb-unit">（社區醫學）</span></div>${lunchSM.map(lunchLine).join('')}</div>` : '') +
+      (drinkSM.length ? `<div class="chalkboard"><div class="cb-title drink">飲料整理<span class="cb-unit">（社區醫學）</span></div>${drinkSM.map(drinkLine).join('')}</div>` : '');
 
     // 餐點整理寫在黑板上（修改）
     result.innerHTML = `
       <div class="chalkboard">
         <div class="cb-title lunch">午餐整理</div>
-        ${lunchView.length ? lunchView.map(r=>`<div class="cb-line"><span>${esc(r.item)}</span><span class="who">${whoWithPrice(r)}</span></div>`).join('') : '<div class="cb-empty">無午餐資料</div>'}
+        ${lunchView.length ? lunchView.map(lunchLine).join('') : '<div class="cb-empty">無午餐資料</div>'}
         <div id="lunch-arrange-msg" class="save-msg"></div>
       </div>
       <div class="chalkboard">
         <div class="cb-title drink">飲料整理</div>
-        ${drinkView.length ? drinkView.map(r=>`<div class="cb-line"><span>${esc(r.item)}<span class="opt">${esc([r.sugar, r.ice].filter(Boolean).join('／'))}</span></span><span class="who">${whoWithPrice(r)}</span></div>`).join('') : '<div class="cb-empty">無飲料資料</div>'}
+        ${drinkView.length ? drinkView.map(drinkLine).join('') : '<div class="cb-empty">無飲料資料</div>'}
         <div id="drink-arrange-msg" class="save-msg"></div>
-      </div>`;
+      </div>${smBoards}`;
 
     // 同步寫入 GAS
     try {
@@ -1527,10 +1542,11 @@
         if(c>=97&&c<=122) return '2'+s; if(c>=0x3105&&c<=0x312E) return '3'+s;
         return '4'+s;
       }
-      const lunchRows = rows.filter(r=>r.lunchItem).map(r=>({item:r.lunchItem,name:r.name}));
-      lunchRows.sort((a,b)=>sortKey(a.item).localeCompare(sortKey(b.item),'zh-TW'));
-      const drinkRows = rows.filter(r=>r.drinkItem).map(r=>({item:r.drinkItem,sugar:r.sugar,ice:r.ice,name:r.name}));
-      drinkRows.sort((a,b)=>sortKey(a.item).localeCompare(sortKey(b.item),'zh-TW'));
+      // 本科在前、社區醫學在後，社醫的名字存成「姓名 社醫」（修改）
+      const lunchRows = splitSM(rows.filter(r=>r.lunchItem).map(r=>({item:r.lunchItem,name:r.name})), sortKey).flat()
+                          .map(r=>({item:r.item,name:smName(r.name)}));
+      const drinkRows = splitSM(rows.filter(r=>r.drinkItem).map(r=>({item:r.drinkItem,sugar:r.sugar,ice:r.ice,name:r.name})), sortKey).flat()
+                          .map(r=>({item:r.item,sugar:r.sugar,ice:r.ice,name:smName(r.name)}));
 
       // 同步寫入
       await Promise.all([
