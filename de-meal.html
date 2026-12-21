@@ -1366,10 +1366,10 @@
     };
     const lunchLine = r => `<div class="cb-line"><span>${esc(r.item)}</span><span class="who">${whoWithPrice(r)}</span></div>`;
     const drinkLine = r => `<div class="cb-line"><span>${esc(r.item)}<span class="opt">${esc([r.sugar, r.ice].filter(Boolean).join('／'))}</span></span><span class="who">${whoWithPrice(r)}</span></div>`;
-    // 社區醫學的黑板：有資料才出現
+    // 社區醫學的黑板：一定出現，沒有訂就寫「無午餐資料／無飲料資料」
     const smBoards =
-      (lunchSM.length ? `<div class="chalkboard"><div class="cb-title lunch">午餐整理<span class="cb-unit">（社區醫學）</span></div>${lunchSM.map(lunchLine).join('')}</div>` : '') +
-      (drinkSM.length ? `<div class="chalkboard"><div class="cb-title drink">飲料整理<span class="cb-unit">（社區醫學）</span></div>${drinkSM.map(drinkLine).join('')}</div>` : '');
+      `<div class="chalkboard"><div class="cb-title lunch">午餐整理<span class="cb-unit">（社區醫學）</span></div>${lunchSM.length ? lunchSM.map(lunchLine).join('') : '<div class="cb-empty">無午餐資料</div>'}</div>` +
+      `<div class="chalkboard"><div class="cb-title drink">飲料整理<span class="cb-unit">（社區醫學）</span></div>${drinkSM.length ? drinkSM.map(drinkLine).join('') : '<div class="cb-empty">無飲料資料</div>'}</div>`;
 
     // 餐點整理寫在黑板上（修改）
     result.innerHTML = `
