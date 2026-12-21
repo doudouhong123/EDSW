@@ -367,6 +367,20 @@
     /* 社區醫學（2040 帳號）另外的黑板（新增） */
     .chalkboard .cb-title .cb-unit { font-size: 0.82em; letter-spacing: 0.06em; color: #f3e3a8; }
     .chalkboard .save-msg { color: rgba(238,240,232,0.85); }
+    /* 黑板改成表格：品項、價錢、姓名三欄對齊，備註在品項下方（新增） */
+    .cb-table { width: 100%; border-collapse: collapse; }
+    .cb-table th { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; color: rgba(238,240,232,0.5);
+      text-align: left; padding: 0 2px 4px; border-bottom: 1px solid rgba(238,240,232,0.3); }
+    .cb-table td { padding: 7px 2px; vertical-align: baseline; border-bottom: 1px dashed rgba(238,240,232,0.22); }
+    .cb-table tr:last-child td { border-bottom: none; }
+    .cb-table .c-it { font-size: 0.98rem; overflow-wrap: anywhere; }
+    .cb-table .c-pr { width: 1%; white-space: nowrap; text-align: right; padding-left: 10px;
+      color: #f6c98a; font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    .cb-table th.c-pr, .cb-table th.c-nm { color: rgba(238,240,232,0.5); font-size: 0.7rem; font-weight: 700; }
+    .cb-table .c-nm { width: 1%; white-space: nowrap; padding-left: 10px; color: rgba(238,240,232,0.8); font-size: 0.9rem; }
+    .cb-table .opt { display: block; color: #bfe0f0; font-size: 0.8rem; margin-top: 2px; }
+    .cb-table .nt { display: block; color: #e9dcb4; font-size: 0.8rem; margin-top: 2px; overflow-wrap: anywhere; }
+    .cb-table .nt::before { content: '備註｜'; color: rgba(233,220,180,0.6); }
     .chalkboard + .chalkboard { margin-top: 12px; }
 
     /* ══ 對話框：紙卡 ══ */
@@ -1328,7 +1342,8 @@
   const smName = name => isSM(name) ? smBase(name) + ' 社醫' : String(name || '');   // 存進 Sheet 用
   // 分成本科、社區醫學兩組，各自照品項排序
   function splitSM(list, sortKey) {
-    const by = (a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW');
+    const by = (a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW')
+                      || smBase(a.name).localeCompare(smBase(b.name), 'zh-TW');   // 同品項再依姓名（修改）
     return [list.filter(r => !isSM(r.name)).sort(by), list.filter(r => isSM(r.name)).sort(by)];
   }
 
@@ -1352,35 +1367,41 @@
     }
 
     // 本科、社區醫學（2040 帳號）分開（修改）
-    const [lunchView, lunchSM] = splitSM(rows.filter(r => r.lunchItem).map(r => ({ item: r.lunchItem, name: r.name, price: r.lunchPrice })), sortKey);
-    const [drinkView, drinkSM] = splitSM(rows.filter(r => r.drinkItem).map(r => ({ item: r.drinkItem, sugar: r.sugar, ice: r.ice, name: r.name, price: r.drinkPrice })), sortKey);
+    const [lunchView, lunchSM] = splitSM(rows.filter(r => r.lunchItem).map(r => ({ item: r.lunchItem, name: r.name, price: r.lunchPrice, notes: r.notes })), sortKey);
+    const [drinkView, drinkSM] = splitSM(rows.filter(r => r.drinkItem).map(r => ({ item: r.drinkItem, sugar: r.sugar, ice: r.ice, name: r.name, price: r.drinkPrice, notes: r.notes })), sortKey);
 
     // ── 午餐整理、飲料整理：寫入 Google Sheet（本科在前、社醫在後，社醫的名字存成「姓名 社醫」）──
     const lunchRows = [...lunchView, ...lunchSM].map(r => ({ item: r.item, name: smName(r.name) }));
     const drinkRows = [...drinkView, ...drinkSM].map(r => ({ item: r.item, sugar: r.sugar, ice: r.ice, name: smName(r.name) }));
 
-    // 名字前面加上價錢，中間空一格；社區醫學的黑板只寫姓名
-    const whoWithPrice = r => {
-      const p = String(r.price ?? '').trim();
-      return (p ? `<span class="pr">$${esc(p)}</span> ` : '') + esc(isSM(r.name) ? smBase(r.name) : r.name);
+    // 每一筆：品項（飲料多一行甜度／冰塊）、備註在品項下方；價錢、姓名各一欄對齊（修改）
+    //  價錢在姓名前面；社區醫學的黑板只寫姓名
+    const cell = r => {
+      const p  = String(r.price ?? '').trim();
+      const nt = String(r.notes ?? '').trim();
+      const op = [r.sugar, r.ice].map(v => String(v ?? '').trim()).filter(Boolean).join('／');
+      return `<tr><td class="c-it">${esc(r.item)}${op ? `<span class="opt">${esc(op)}</span>` : ''}${nt ? `<span class="nt">${esc(nt)}</span>` : ''}</td>`
+           + `<td class="c-pr">${p ? '$' + esc(p) : ''}</td>`
+           + `<td class="c-nm">${esc(isSM(r.name) ? smBase(r.name) : r.name)}</td></tr>`;
     };
-    const lunchLine = r => `<div class="cb-line"><span>${esc(r.item)}</span><span class="who">${whoWithPrice(r)}</span></div>`;
-    const drinkLine = r => `<div class="cb-line"><span>${esc(r.item)}<span class="opt">${esc([r.sugar, r.ice].filter(Boolean).join('／'))}</span></span><span class="who">${whoWithPrice(r)}</span></div>`;
+    const table = (list, kind) => list.length
+      ? `<table class="cb-table"><thead><tr><th>${kind === 'lunch' ? '餐點' : '飲料'}</th><th class="c-pr">價錢</th><th class="c-nm">姓名</th></tr></thead><tbody>${list.map(cell).join('')}</tbody></table>`
+      : `<div class="cb-empty">${kind === 'lunch' ? '無午餐資料' : '無飲料資料'}</div>`;
     // 社區醫學的黑板：一定出現，沒有訂就寫「無午餐資料／無飲料資料」
     const smBoards =
-      `<div class="chalkboard"><div class="cb-title lunch">午餐整理<span class="cb-unit">（社區醫學）</span></div>${lunchSM.length ? lunchSM.map(lunchLine).join('') : '<div class="cb-empty">無午餐資料</div>'}</div>` +
-      `<div class="chalkboard"><div class="cb-title drink">飲料整理<span class="cb-unit">（社區醫學）</span></div>${drinkSM.length ? drinkSM.map(drinkLine).join('') : '<div class="cb-empty">無飲料資料</div>'}</div>`;
+      `<div class="chalkboard"><div class="cb-title lunch">午餐整理<span class="cb-unit">（社區醫學）</span></div>${table(lunchSM, 'lunch')}</div>` +
+      `<div class="chalkboard"><div class="cb-title drink">飲料整理<span class="cb-unit">（社區醫學）</span></div>${table(drinkSM, 'drink')}</div>`;
 
     // 餐點整理寫在黑板上（修改）
     result.innerHTML = `
       <div class="chalkboard">
         <div class="cb-title lunch">午餐整理</div>
-        ${lunchView.length ? lunchView.map(lunchLine).join('') : '<div class="cb-empty">無午餐資料</div>'}
+        ${table(lunchView, 'lunch')}
         <div id="lunch-arrange-msg" class="save-msg"></div>
       </div>
       <div class="chalkboard">
         <div class="cb-title drink">飲料整理</div>
-        ${drinkView.length ? drinkView.map(drinkLine).join('') : '<div class="cb-empty">無飲料資料</div>'}
+        ${table(drinkView, 'drink')}
         <div id="drink-arrange-msg" class="save-msg"></div>
       </div>${smBoards}`;
 
