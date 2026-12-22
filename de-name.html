@@ -4,11 +4,11 @@
   <meta charset="UTF-8"/>
   <meta name="theme-color" content="#efe6d8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>義大社工科｜訂餐後台</title>
+  <title>義大社工科｜會員管理</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet"/>
   <style>
-    /* ══════════ 訂餐後台：窗邊葉影＋點單繩＋點菜本（與後台、會員、設備、文具頁同一套）══════════ */
+    /* ══════════ 會員管理：窗邊葉影＋木吊牌（與後台吊牌版同一套）══════════ */
     :root {
       --ink: #2f2a24; --ink-2: #5b5348; --muted: #8f8579; --hair: #e3d9ca;
       --sage: #6f8a68; --terra: #b0603f;
@@ -135,291 +135,221 @@
     #pending-diag { display: none; margin: 6px 18px 0; padding: 8px 12px; border-left: 3px solid #a8432c;
       background: rgba(247,236,228,0.85); color: #7a3a26; font-size: 0.8rem; border-radius: 2px; }
 
-    /* ══════════ 訂餐後台：曬衣繩點單＋菜單夾板＋點菜本＋收據＋黑板 ══════════ */
-    .page { display: none; flex-direction: column; gap: 16px; padding: 4px 16px 6px; }
-    .page.active { display: flex; animation: fadeIn .35s ease; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .sec-title { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.16em; }
-    .sec-note  { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; }
-    .divider { border-top: 1px solid var(--hair); margin: 4px 0 0; }
-
-    /* 小木板按鍵 */
-    .wbtn, .btn {
-      flex: 0 0 auto; height: 40px; padding: 0 18px; border: none; border-radius: 4px; cursor: pointer;
-      font-family: 'Noto Serif TC', serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.14em;
-      color: #fff8ec; text-shadow: 0 -1px 0 rgba(40,25,10,0.35);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset -2px -3px 0 rgba(40,25,10,0.18), 3px 5px 8px rgba(70,50,30,0.22);
-      background-size: 240px 100%, auto;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    .list-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 14px 18px 0; padding-top: 12px; border-top: 1px solid var(--hair);
     }
-    .wbtn:active, .btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 1px 2px 4px rgba(70,50,30,0.22); }
-    .wbtn:disabled, .btn:disabled { opacity: .55; cursor: not-allowed; }
-    .sage, .btn-submit { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"), linear-gradient(175deg, #88a77a, #617f55); }
-    .terra { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='3' seed='5'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"), linear-gradient(175deg, #c78464, #a35d3f); }
-    .ochre { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='3' seed='6'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"), linear-gradient(175deg, #cfab62, #a8833a); }
-    .slate { background: linear-gradient(175deg, #4d6e8f, #34506d); }
-    .oak, .btn-skip, .btn-back { color: #4a2d14; text-shadow: 0 1px 0 rgba(255,240,215,0.55);
-      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .19  0 0 0 0 .08  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"), linear-gradient(175deg, #e2c49c, #c9a171); }
-    .btn-row { display: none; justify-content: center; gap: 12px; padding: 6px 16px 20px; }
+    .list-title { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.16em; }
+    .list-note  { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; }
 
-    /* ══ 頁面一：菜單夾板（午餐／飲料） ══ */
-    #input-date-badge {   /* 日期章 */
-      align-self: center; display: inline-block; padding: 4px 14px;
-      border: 2px solid rgba(47,93,154,0.75); border-radius: 4px; color: #2f5d9a;
-      font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.08em;
-      transform: rotate(-2deg); background: rgba(255,255,255,0.5);
+    /* ══════════ 會員名牌：繪馬（許願木牌）══════════
+       淺色松木＋細橫紋、上緣是很淺的屋頂斜角；紅色緞繩打結掛在木架上，
+       右側直排紅字「祈　社工科」，左下淡淡的紅色線條圖案，姓名像用筆寫上去 */
+    .member-list { padding: 6px 10px 4px; }
+    .tag-row {
+      position: relative;
+      display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 10px;
+      padding: 0 4px; margin-bottom: 10px;
+      height: 196px;
     }
-    .clipboard {
-      position: relative; border-radius: 8px; padding: 26px 12px 12px;
+    /* 木架橫桿：圓木棍 */
+    .tag-row .rail {
+      position: absolute; left: -4px; right: -4px; top: 4px; height: 12px; border-radius: 6px;
       background:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.02 0.35' numOctaves='3' seed='8'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>"),
-        linear-gradient(175deg, #c9a273, #a87f52);
-      box-shadow: inset 0 1px 0 rgba(255,240,215,0.45), inset 0 0 0 1px rgba(90,60,30,0.3), 6px 10px 18px rgba(70,50,30,0.25);
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='24'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.01 0.6' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .08  0 0 0 .25 0'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>"),
+        linear-gradient(180deg, #d9b689 0%, #b98d5d 45%, #8d6440 100%);
+      background-size: 300px 12px, auto;
+      box-shadow: inset 0 2px 1px rgba(255,240,215,0.55), 3px 6px 7px rgba(70,50,30,0.25);
     }
-    .clipboard .clip {   /* 金屬夾子 */
-      position: absolute; top: -8px; left: 50%; width: 110px; height: 28px; margin-left: -55px; z-index: 2;
-      border-radius: 6px 6px 4px 4px;
-      background: linear-gradient(180deg, #e9ecef, #b5bcc3 55%, #8e969e);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 3px 4px rgba(40,30,20,0.35);
+    .tag-row .rail::before, .tag-row .rail::after {
+      content: ''; position: absolute; top: -3px; width: 10px; height: 18px; border-radius: 3px;
+      background: linear-gradient(90deg, #7d5636, #a67c52 50%, #6e4a2c);
     }
-    .clipboard .clip::after { content: ''; position: absolute; left: 50%; top: 6px; width: 30px; height: 8px; margin-left: -15px; border-radius: 4px; background: #7d858d; box-shadow: inset 0 1px 2px rgba(0,0,0,0.4); }
-    .clipboard .sheet {
+    .tag-row .rail::before { left: -2px; } .tag-row .rail::after { right: -2px; }
+
+    .mtag {
+      position: relative;
+      top: var(--dy, 0px);
+      animation: tagIn .55s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: var(--in);
+    }
+    .member-list.no-intro .mtag { animation: none; }
+    @keyframes tagIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+    .mtag .swing {
+      position: absolute; top: 9px; left: 0; right: 0; height: 180px;
+      transform-origin: 50% 0;
+      rotate: var(--tilt, 0deg);
+      animation: idle 5.5s ease-in-out infinite alternate; animation-delay: var(--delay);
+      filter: drop-shadow(calc(var(--sx) * 0.35) calc(var(--sy) * 0.3 + 2px) 5px rgba(60,40,22,0.28));
+    }
+    @keyframes idle  { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+    @keyframes swing { 0% { transform: rotate(0); } 25% { transform: rotate(6deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+    .mtag:hover .swing { animation: swing 1.4s ease-out; }
+
+    /* 紅色緞繩：兩股繩從橫桿垂下，在孔上方打結，多出來的繩尾垂在一旁 */
+    .mtag .loop  { position: absolute; z-index: 3; top: 0; left: 50%; width: 24px; height: 46px; margin-left: -12px; overflow: visible; }
+    .mtag .tails { position: absolute; z-index: 0; top: 40px; left: 50%; width: 110px; height: 150px; overflow: visible; pointer-events: none; }
+    .mtag .loop path, .mtag .tails path { fill: none; stroke: #d6282b; stroke-width: 2.2; stroke-linecap: round; }
+    .mtag .tails path { stroke-width: 2; }
+
+    /* 繪馬本體 */
+    .mtag .plate {
+      position: absolute; z-index: 1; top: 38px; left: 0; right: 0; height: 128px;
+      clip-path: polygon(0 10%, 50% 0, 100% 10%, 100% 100%, 0 100%);
       background:
-        repeating-linear-gradient(180deg, transparent 0 31px, rgba(90,130,180,0.25) 31px 32px) 0 52px / 100% calc(100% - 52px) no-repeat,
-        linear-gradient(175deg, #fffdf6, #f6efdf);
-      border-radius: 2px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 1px 3px rgba(60,40,20,0.2);
+        /* 細細的橫向木紋 */
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.22' numOctaves='3' seed='12'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .4  0 0 0 0 .2  0 0 0 .55 -.18'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+        repeating-linear-gradient(180deg, rgba(190,160,110,0) 0 5px, rgba(190,160,110,0.16) 5px 6px, rgba(190,160,110,0) 6px 9px),
+        radial-gradient(ellipse at 30% 25%, rgba(255,255,248,0.6), rgba(255,255,248,0) 65%),
+        linear-gradient(175deg, var(--w1) 0%, var(--w2) 100%);
+      background-size: 100% 100%, auto, auto, auto;
     }
-    .sheet-title { font-family: 'Noto Serif TC', serif; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2em; display: flex; align-items: center; gap: 8px; }
-    .sheet-title .dot-l { width: 10px; height: 10px; border-radius: 50%; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field > label, .lbl { font-size: 0.74rem; letter-spacing: 0.14em; color: #7d8aa0; font-weight: 700; }
-    .field input[type="text"] {
-      width: 100%; padding: 6px 2px; border: none; border-bottom: 1.5px solid rgba(60,70,90,0.45); background: transparent; outline: none;
-      font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif; font-size: 1.2rem; font-weight: 700; color: #1e2733;
+    .mtag .plate::after {   /* 木板切邊的厚度感 */
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset -2px -3px 0 rgba(150,115,60,0.20), inset 2px 2px 0 rgba(255,255,255,0.55);
     }
-    .field input[type="text"]:focus { border-bottom-color: var(--sage); }
-    .menu-upload-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .menu-count { font-size: 0.72rem; color: var(--muted); }
-    .menu-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 12px 10px; }
-    .menu-thumbs:empty { display: none; }
-    .menu-thumb {   /* 拍立得照片＋紙膠帶 */
-      position: relative; background: #fff; padding: 5px 5px 16px; border-radius: 2px;
-      box-shadow: 2px 3px 6px rgba(60,40,20,0.25); transform: rotate(var(--r, -2deg));
+    .mtag .hole {
+      position: absolute; z-index: 2; top: 9px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+      background: radial-gradient(circle, #5a4430 0 2.4px, #b49870 2.8px 4px);
     }
-    .menu-thumb:nth-child(2n) { --r: 2deg; } .menu-thumb:nth-child(3n) { --r: -1deg; }
-    .menu-thumb::before { content: ''; position: absolute; top: -7px; left: 50%; width: 40px; height: 14px; margin-left: -20px; background: rgba(244,211,94,0.7); transform: rotate(-4deg); }
-    .menu-thumb img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; cursor: zoom-in; background: #eee; }
-    .menu-thumb .rm { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(40,30,20,0.7); color: #fff; font-size: 0.72rem; cursor: pointer; padding: 0; }
-    .menu-thumb .new-badge { position: absolute; left: 6px; bottom: 1px; font-size: 0.6rem; font-weight: 700; color: #a8432c; font-family: 'LXGW WenKai TC', sans-serif; }
-    .btn-upload {
-      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; cursor: pointer;
-      border: 1.5px dashed rgba(60,70,90,0.4); border-radius: 4px; background: rgba(255,255,255,0.5);
-      font-size: 0.86rem; font-weight: 700; color: #4d5a6e;
+    /* 左下：淡紅色線條圖（兩個人在愛心裡，原創簡筆） */
+    .mtag .motif {
+      position: absolute; z-index: 0; left: 6px; bottom: 7px; width: 46%; height: 64%;
+      fill: none; stroke: #d6282b; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round;
+      opacity: .32;
     }
-    .btn-upload:active { transform: translateY(1px); }
-    .input-tip { font-size: 0.74rem; color: var(--muted); text-align: center; }
+    /* 右側：紅字直排「祈　社工科」 */
+    .mtag .pray {
+      position: absolute; z-index: 1; right: 7px; top: 24%;
+      writing-mode: vertical-rl; text-orientation: upright;
+      font-family: 'Noto Serif TC', serif; font-weight: 700; color: #cf2b2b;
+      font-size: 0.78rem; letter-spacing: 0.18em; line-height: 1;
+    }
+    .mtag .pray .p1 { margin-bottom: 0.7em; font-size: 0.86rem; }
+    /* 中間：用筆寫上的姓名與資料 */
+    .mtag .info {
+      position: absolute; z-index: 1; left: 8px; right: 26px; top: 20px; bottom: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+      color: #2b2118; text-align: center;
+    }
+    .mtag .nm {
+      font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+      font-size: 1.36rem; font-weight: 700; letter-spacing: 0.1em; padding-left: 0.1em; line-height: 1.2;
+      max-width: 100%; overflow-wrap: anywhere; margin-bottom: 4px;
+    }
+    .mtag .ln {
+      display: flex; align-items: baseline; justify-content: center; gap: 5px;
+      width: 100%; font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif;
+      font-size: 0.76rem; line-height: 1.42;
+    }
+    .mtag .ln i { font-style: normal; font-size: 0.64rem; opacity: .55; flex-shrink: 0; }
+    .mtag .ln b { font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+    .mtag .ln.pw b { letter-spacing: 0.12em; }
 
-    /* ══ 頁面二：曬衣繩上的點單（已建立的日期） ══ */
-    .line-wrap { position: relative; padding-top: 6px; }
-    .dates-body { display: flex; flex-direction: column; gap: 18px; }
-    .ticket-row { position: relative; padding-top: 14px; }
-    .ticket-row::before {   /* 麻繩 */
-      content: ''; position: absolute; left: -16px; right: -16px; top: 9px; height: 3px; border-radius: 2px;
-      background: repeating-linear-gradient(110deg, #b8925f 0 4px, #8f6b40 4px 7px);
-      box-shadow: 0 2px 3px rgba(60,40,20,0.2);
-    }
-    .ticket {
-      position: relative; width: 100%; text-align: left; border: none; cursor: pointer; font-family: inherit; color: #24303f;
-      padding: 18px 14px 12px; border-radius: 2px;
-      background: linear-gradient(175deg, #fffef9, #f7f1e3);
-      box-shadow: 0 0 0 1px rgba(120,100,70,0.10), 2px 3px 4px rgba(70,50,30,0.08), 6px 10px 16px rgba(70,50,30,0.14);
-      transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 0;
-      animation: tIn .45s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: var(--in, 0s);
-    }
-    @keyframes tIn { from { opacity: 0; transform: translateY(-8px) rotate(var(--tilt, 0deg)); } to { opacity: 1; } }
-    .no-intro .ticket { animation: none; }
-    .ticket::after {   /* 紙張下緣鋸齒 */
-      content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 7px;
-      background: linear-gradient(-45deg, transparent 4px, #f7f1e3 0) 0 0 / 8px 7px repeat-x, linear-gradient(45deg, transparent 4px, #f7f1e3 0) 0 0 / 8px 7px repeat-x;
-    }
-    .ticket .pin {   /* 木頭曬衣夾 */
-      position: absolute; top: -22px; left: 26px; width: 14px; height: 34px; border-radius: 3px; z-index: 2;
-      background: linear-gradient(90deg, #c49a68, #e3c08f 45%, #b48756); box-shadow: 1px 2px 3px rgba(60,40,20,0.3);
-    }
-    .ticket .pin::after { content: ''; position: absolute; left: -2px; right: -2px; top: 14px; height: 4px; border-radius: 2px; background: #9aa1a8; }
-    .ticket .t-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-right: 4px; }
-    .ticket .t-date { font-family: 'Noto Serif TC', serif; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
-    .ticket .t-wk { font-size: 0.76rem; color: #6c7686; font-weight: 700; }
-    .ticket .t-row { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; column-gap: 6px; margin-top: 6px; }
-    .ticket .t-row > i { font-style: normal; font-size: 0.66rem; letter-spacing: 0.12em; color: #8a93a3; }
-    .ticket .t-shop { font-family: 'LXGW WenKai TC', sans-serif; font-size: 1.02rem; font-weight: 700; overflow-wrap: anywhere; }
-    .ticket .t-shop.lunch { color: #8a4a30; } .ticket .t-shop.drink { color: #2c5a7a; }
-    .ticket .t-none { color: #b0b6bf; }
-    .ticket .t-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
-    .ticket .t-btn {
-      height: 30px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
-      border: 1px solid #d3c7b6; background: rgba(255,255,255,0.7); color: var(--ink-2);
-    }
-    .ticket .t-btn.close { border-color: rgba(111,138,104,0.6); color: #4f6b48; }
-    .ticket .t-btn.reopen { border-color: rgba(168,67,44,0.5); color: #a8432c; }
-    .ticket .t-btn.del { border-color: rgba(168,67,44,0.35); color: #a8432c; }
-    .ticket .closed-stamp {   /* 已結單：紅色印章 */
-      position: absolute; top: 12px; right: 12px; padding: 2px 8px;
-      border: 2.5px solid #c0392b; border-radius: 4px; color: #c0392b;
-      font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.16em;
-      transform: rotate(10deg); opacity: .82; mix-blend-mode: multiply;
-    }
-    .ticket.is-closed { background: linear-gradient(175deg, #f8f4ec, #eee6d6); }
-    .dates-empty { text-align: center; padding: 24px 0; color: #7d8aa0; font-family: 'LXGW WenKai TC', sans-serif; }
-    .btn-add-date {
-      align-self: center; height: 40px; padding: 0 22px; cursor: pointer; border-radius: 4px;
-      border: 1.5px dashed rgba(111,138,104,0.7); background: rgba(255,255,255,0.55); color: #4f6b48;
-      font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.14em;
+    @media (max-width: 380px) { .mtag .nm { font-size: 1.18rem; } .mtag .ln { font-size: 0.7rem; } .mtag .pray { font-size: 0.7rem; } }
+    .empty-state { padding: 34px 0 30px; text-align: center; }
+    .empty-plaque {
+      display: inline-block; padding: 14px 24px; border-radius: 4px;
+      background: linear-gradient(175deg, #e2c49c, #c9a171);
+      color: var(--engrave); font-family: 'Noto Serif TC', serif; font-weight: 700; letter-spacing: 0.16em;
+      text-shadow: 0 1px 0 rgba(255,240,215,0.55), 0 -1px 0 rgba(70,40,15,0.2);
+      box-shadow: 3px 5px 8px rgba(70,50,30,0.22);
     }
 
-    /* ══ 訂單查詢：點菜本 ══ */
-    .orderpad {
-      position: relative; border-radius: 3px; overflow: hidden;
-      background: linear-gradient(175deg, #fbfdf7, #eef3e6);
-      box-shadow: 0 0 0 1px rgba(100,120,90,0.18), 2px 3px 4px rgba(70,50,30,0.08), 8px 12px 22px rgba(70,50,30,0.14);
+    /* ── 底部：上漆木板按鍵 ── */
+    .bottom-bar { display: flex; justify-content: center; gap: 12px; padding: 4px 18px 20px; }
+    .btn {
+      flex: 0 0 auto; width: 132px; height: 38px; border: none; border-radius: 4px; cursor: pointer;
+      font-family: 'Noto Serif TC', serif; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.14em;
+      color: #fff8ec; text-shadow: 0 -1px 0 rgba(40,25,10,0.35), 0 1px 0 rgba(255,255,255,0.15);
+      background-size: 100% 100%, auto;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset -2px -3px 0 rgba(40,25,10,0.18), 4px 7px 10px rgba(70,50,30,0.25);
+      transition: transform .1s;
     }
-    .orderpad-top {   /* 點菜本的綠色頁首 */
-      background: linear-gradient(180deg, #5f7f58, #4f6b48); color: #f3f6ee; padding: 10px 14px 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-family: 'Noto Serif TC', serif; font-weight: 700; letter-spacing: 0.18em;
-    }
-    .orderpad-body { padding: 12px 14px 14px; }
-    .select-wrap { position: relative; }
-    .select-wrap::after { content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #6c7686; pointer-events: none; }
-    .date-select-input {
-      width: 100%; padding: 9px 30px 9px 12px; border-radius: 3px; border: 1px solid #c9d3bf; background: #fff; outline: none;
-      -webkit-appearance: none; appearance: none; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1rem; color: #1e2733;
-    }
-    .date-select-input:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(111,138,104,0.18); }
-    .order-count-line { margin: 12px 0 4px; font-size: 0.8rem; color: #4f6b48; font-weight: 700; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-    .order-count-badge { padding: 1px 10px; border-radius: 999px; background: #e4ecdd; border: 1px solid #bfd0b3; }
-    .order-tip { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
-    .order-list { display: flex; flex-direction: column; }
-    .ord {   /* 一筆訂單：一項一行 */
-      position: relative; padding: 10px 4px 10px 30px; cursor: pointer;
-      border-bottom: 1px solid rgba(110,150,110,0.3);
-      font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif; color: #24303f;
-      display: flex; flex-direction: column; gap: 3px;
-    }
-    .ord:last-child { border-bottom: none; }
-    .ord:active { background: rgba(111,138,104,0.08); }
-    .ord .o-no { position: absolute; left: 2px; top: 12px; font-size: 0.72rem; color: #a8574a; font-weight: 700; font-family: 'Noto Serif TC', serif; }
-    .ord .o-name { font-size: 1.12rem; font-weight: 700; color: #1e2733; padding-right: 22px; }
-    .ord .o-edit { position: absolute; right: 4px; top: 12px; font-size: 0.8rem; color: #8a93a3; }
-    .ord .o-row { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; column-gap: 6px; }
-    .ord .o-row > i { font-style: normal; font-size: 0.66rem; letter-spacing: 0.12em; color: #8a93a3; font-family: 'Noto Sans TC', sans-serif; }
-    .ol-item { font-weight: 700; font-size: 0.98rem; overflow-wrap: anywhere; }
-    .ol-opt { color: #2c5a7a; font-size: 0.82rem; margin-left: 6px; }
-    .ol-price { color: #a8432c; font-weight: 700; margin-left: 6px; }
-    .ol-none { color: #b0b6bf; }
-    .ord .o-memo { font-size: 0.84rem; color: #6b6b6b; overflow-wrap: anywhere; }
-    .order-empty { text-align: center; padding: 22px 0 10px; color: #7d8aa0; font-family: 'LXGW WenKai TC', sans-serif; }
-    .tool-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
-
-    /* ══ 總計：收據 ══ */
-    .summary-wrap { margin: 16px auto 0; max-width: 340px; }
-    .receipt {
-      position: relative; background: #fffefb; padding: 18px 16px 22px;
-      font-family: 'Courier New', 'Noto Sans TC', monospace; color: #2a2a2a; font-size: 0.86rem;
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.05), 4px 8px 16px rgba(70,50,30,0.18);
-    }
-    .receipt::after {   /* 收據下緣鋸齒 */
-      content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px;
-      background: linear-gradient(-45deg, transparent 5px, #fffefb 0) 0 0 / 10px 8px repeat-x, linear-gradient(45deg, transparent 5px, #fffefb 0) 0 0 / 10px 8px repeat-x;
-    }
-    .receipt .r-title { text-align: center; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.2em; }
-    .receipt .r-sub { text-align: center; font-size: 0.76rem; color: #666; margin-top: 2px; }
-    .receipt .r-hr { border-top: 1.5px dashed #9a9a9a; margin: 10px 0; }
-    .receipt .r-line { display: grid; grid-template-columns: 1fr 64px 64px; gap: 6px; padding: 2px 0; }
-    .receipt .r-line span:nth-child(n+2) { text-align: right; }
-    .receipt .r-line.head { font-size: 0.72rem; color: #777; }
-    .receipt .r-line.sub { font-weight: 700; }
-    .receipt .r-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; }
-    .receipt .r-name { font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif; overflow-wrap: anywhere; }
-    .save-msg { font-size: 0.78rem; text-align: center; margin-top: 12px; font-family: 'LXGW WenKai TC', sans-serif; min-height: 1.2em; }
-
-    /* ══ 餐點整理：黑板 ══ */
-    .chalkboard {
-      margin-top: 16px; border-radius: 6px; padding: 14px 14px 12px;
+    .btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 2px 3px 5px rgba(70,50,30,0.25); }
+    .btn-add {
       background:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23c)'/></svg>"),
-        radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.06), rgba(255,255,255,0) 60%),
-        linear-gradient(175deg, #2f3e36, #26332c);
-      border: 8px solid #9c7547;
-      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3), 6px 10px 18px rgba(50,35,20,0.3);
-      color: #eef0e8; font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif;
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+        linear-gradient(175deg, #88a77a, #617f55);
     }
-    .chalkboard .cb-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.16em; text-align: center; margin-bottom: 8px; text-shadow: 0 0 1px rgba(255,255,255,0.6); }
-    .chalkboard .cb-title.lunch { color: #f5d7a8; } .chalkboard .cb-title.drink { color: #bfe0f0; }
-    .chalkboard .cb-line { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 5px 2px; border-bottom: 1px dashed rgba(238,240,232,0.22); font-size: 0.98rem; }
-    .chalkboard .cb-line:last-child { border-bottom: none; }
-    .chalkboard .cb-line .who { color: rgba(238,240,232,0.75); font-size: 0.88rem; text-align: right; white-space: nowrap; }
-    .chalkboard .cb-line .who .pr { color: #f6c98a; font-weight: 700; }   /* 品項價錢（新增） */
-    .chalkboard .cb-line .opt { color: #bfe0f0; font-size: 0.8rem; margin-left: 6px; }
-    .chalkboard .cb-empty { text-align: center; color: rgba(238,240,232,0.6); padding: 8px 0; }
-    /* 社區醫學（2040 帳號）另外的黑板（新增） */
-    .chalkboard .cb-title .cb-unit { font-size: 0.82em; letter-spacing: 0.06em; color: #f3e3a8; }
-    .chalkboard .save-msg { color: rgba(238,240,232,0.85); }
-    .chalkboard + .chalkboard { margin-top: 12px; }
+    .btn-del {
+      background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='3' seed='5'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+        linear-gradient(175deg, #c78464, #a35d3f);
+    }
 
-    /* ══ 對話框：紙卡 ══ */
-    .overlay, .edit-overlay {
-      position: fixed; inset: 0; z-index: 300; align-items: center; justify-content: center; padding: 18px;
+    /* ── 對話框：紙卡 ── */
+    .overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
       background: rgba(60,45,30,0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      justify-content: center; align-items: flex-end;
     }
-    .overlay { display: flex; }
-    .edit-overlay { display: none; z-index: 400; }
-    .edit-overlay.show { display: flex; }
-    .dialog, .edit-dialog {
-      width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto;
-      background: linear-gradient(170deg, #fdfbf7, #f4eee4); border-radius: 6px;
-      padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 14px;
-      box-shadow: 0 0 0 1px rgba(120,100,70,0.08), 14px 24px 50px rgba(50,35,20,0.3);
-      animation: popIn .35s cubic-bezier(.3,1.3,.5,1) both;
+    .overlay.active { display: flex; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: linear-gradient(170deg, #fdfbf7, #f4eee4);
+      border-radius: 10px 10px 0 0;
+      padding: 22px 22px 30px;
+      display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 -10px 40px rgba(50,35,20,0.25);
+      animation: slideUp .35s cubic-bezier(.3,1.2,.5,1) both;
     }
-    @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-    .dialog-icon { display: flex; justify-content: center; color: var(--sage); }
-    .dialog-icon svg, .edit-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    .dialog h2 { font-family: 'Noto Serif TC', serif; font-size: 1.2rem; letter-spacing: 0.14em; text-align: center; }
-    .dialog p { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: -8px; }
-    .dialog-field { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .dialog-field label { font-size: 0.74rem; letter-spacing: 0.16em; color: #7d8aa0; font-weight: 700; }
-    .dialog-field input[type="date"] {
-      width: 220px; max-width: 100%; height: 46px; text-align: center; -webkit-appearance: none; appearance: none;
-      border: 2px solid rgba(47,93,154,0.7); border-radius: 4px; background: rgba(255,255,255,0.7);
-      color: #2f5d9a; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1.05rem; outline: none;
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .drag-handle { width: 40px; height: 4px; background: #d6cbbb; border-radius: 2px; margin: 0 auto -2px; }
+    .modal-head { display: flex; align-items: center; gap: 12px; }
+    .modal-icon {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; color: #fff8ec;
+      box-shadow: inset -3px -4px 8px rgba(40,25,10,0.18), 3px 4px 8px rgba(70,50,30,0.18);
     }
-    .dialog-btn-row, .edit-btn-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .edit-dialog-title { font-family: 'Noto Serif TC', serif; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.14em; }
-    #edit-info { font-size: 0.82rem; color: var(--ink-2); margin-top: -8px; font-family: 'LXGW WenKai TC', sans-serif; }
-    .edit-field { display: flex; flex-direction: column; gap: 4px; }
-    .edit-field label { font-size: 0.72rem; letter-spacing: 0.14em; color: #7d8aa0; font-weight: 700; }
-    .edit-field input, .edit-field select, .edit-field textarea {
-      width: 100%; padding: 8px 12px; border-radius: 3px; border: 1px solid #d8ccbb; background: #fff; outline: none;
-      font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif; font-size: 1rem; color: #1e2733;
+    .modal-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .modal-icon.add { background: #7a9a6c; } .modal-icon.del { background: #b0603f; } .modal-icon.review { background: #6683a0; }
+    .modal h2 { font-family: 'Noto Serif TC', serif; font-size: 1.15rem; letter-spacing: 0.1em; }
+    .modal .subtitle { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
+    label .req { color: var(--terra); }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 11px 14px; border-radius: 4px; outline: none;
+      background: #fff; border: 1px solid #d8ccbb; color: var(--ink);
+      font-family: inherit; font-size: 0.95rem;
+      box-shadow: inset 0 2px 3px rgba(70,50,30,0.06);
+      transition: border-color .2s, box-shadow .2s;
     }
-    .edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(111,138,104,0.18); }
-    .edit-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .edit-select-wrap { position: relative; }
-    .edit-select-wrap::after { content: '▾'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #6c7686; pointer-events: none; }
-    .edit-select-wrap select { -webkit-appearance: none; appearance: none; }
-    .edit-msg { font-size: 0.8rem; text-align: center; min-height: 1.2em; font-family: 'LXGW WenKai TC', sans-serif; }
+    input:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(111,138,104,0.18); }
+    input.error    { border-color: #a8432c; box-shadow: 0 0 0 3px rgba(168,67,44,0.15); }
+    input.ok-field { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(111,138,104,0.18); }
+    .field-hint { font-size: 0.74rem; color: var(--muted); }
+    .field-hint.err { color: #a8432c; font-weight: 700; }
+    .field-hint.ok  { color: #4f6b48; }
+    .modal-msg { display: none; font-size: 0.82rem; padding: 8px 12px; border-radius: 2px; }
+    .modal-msg.show { display: block; }
+    .modal-msg.err  { background: #f7ece4; color: #7a3a26; border-left: 3px solid #a8432c; }
+    .modal-msg.info { background: #edf2e9; color: #4f6b48; border-left: 3px solid var(--sage); }
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+    .btn-submit, .btn-cancel {
+      width: 100%; padding: 13px; border-radius: 999px; cursor: pointer;
+      font-family: inherit; font-size: 0.98rem; font-weight: 700; letter-spacing: 0.12em;
+    }
+    .btn-submit { border: none; color: #fff8ec; }
+    .btn-submit.green { background: var(--sage); box-shadow: 3px 5px 10px rgba(80,108,70,0.25); }
+    .btn-submit.red   { background: var(--terra); box-shadow: 3px 5px 10px rgba(140,70,40,0.25); }
+    .btn-cancel { background: transparent; border: 1px solid #d3c7b6; color: var(--ink-2); }
+    .btn-submit:active, .btn-cancel:active { transform: translateY(1px); }
+    .btn-submit:disabled, .btn-cancel:disabled { opacity: .55; cursor: not-allowed; }
+    .review-counter { align-self: flex-start; font-size: 0.72rem; font-weight: 700; color: #48627c;
+      background: #e6edf3; border-radius: 999px; padding: 2px 10px; }
+    .review-question { font-size: 1rem; line-height: 1.7; }
+    .review-question strong { font-family: 'Noto Serif TC', serif; font-size: 1.25rem; color: #8a4a30; margin: 0 2px; }
+    .review-detail { background: #fff; border: 1px solid var(--hair); border-radius: 4px; padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; }
+    .review-detail div { display: flex; gap: 10px; }
+    .review-detail span:first-child { color: var(--muted); min-width: 56px; }
+    .review-detail span:last-child  { font-weight: 700; word-break: break-all; }
 
-    /* ══ 菜單照片放大檢視 ══ */
-    .menu-viewer { position: fixed; inset: 0; background: rgba(30,22,14,0.9); z-index: 900; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
-    .menu-viewer.show { display: flex; }
-    .menu-viewer img { max-width: 100%; max-height: calc(100dvh - 110px); object-fit: contain; border-radius: 4px; background: #fff; }
-    .mv-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; color: #fff; font-size: 0.85rem; }
-    .mv-btn { min-width: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #fff; font-size: 0.85rem; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; text-align: center; }
+    @media (max-width: 380px) { .mtag .nm { font-size: 1.08rem; } .mtag .ln { font-size: 0.72rem; } .site-title { font-size: 1.35rem; } }
+    @media (prefers-reduced-motion: reduce) { .mtag .swing, .mtag { animation: none !important; } }
 
-    @media (prefers-reduced-motion: reduce) { .ticket { animation: none; } }
     /* 從後台進入時以「浮現」方式出現 */
     html.fade-in { background: #efe6d8; }
     html.fade-in body { animation: pageFloatIn 0.8s cubic-bezier(.2,.8,.2,1) both; }
@@ -453,127 +383,111 @@
   <header>
     <button class="btn-return" onclick="window.location.href='deleloper.html'">← 返回</button>
     <div id="clock">載入中…</div>
-    <h1 class="site-title">訂餐後台</h1>
+    <h1 class="site-title">會員管理</h1>
     <div class="site-sub">義大社工科</div>
   </header>
 
-  <!-- 頁面一：菜單夾板（輸入店家） -->
-  <div class="page" id="page-input">
-    <span id="input-date-badge">—</span>
+  <div id="status-bar">
+    <div class="dot" id="dot"></div>
+    <span id="status-text">連線中…</span>
+    <span id="count-badge" style="display:none"></span>
+    <button id="pending-badge" style="display:none" onclick="reopenReview()"></button>
+    <span id="last-sync"></span>
+  </div>
+  <div id="pending-diag"></div>
 
-    <div class="clipboard">
-      <span class="clip" aria-hidden="true"></span>
-      <div class="sheet">
-        <div class="sheet-title"><span class="dot-l" style="background:#c78464"></span>午餐</div>
-        <div class="field"><label>店家名稱</label>
-          <input type="text" id="lunch-shop" placeholder="請寫上午餐店家" autocomplete="off"/></div>
-        <div class="field menu-upload">
-          <div class="menu-upload-top"><span class="lbl">菜單照片（選填，可多張）</span><span class="menu-count" id="lunch-menu-count"></span></div>
-          <div class="menu-thumbs" id="lunch-menu-thumbs"></div>
-          <label class="btn-upload" for="lunch-menu-file">＋ 夾上午餐菜單照片</label>
-          <input type="file" id="lunch-menu-file" accept="image/*" multiple hidden onchange="onMenuFiles('lunch', this)"/>
-        </div>
-      </div>
-    </div>
-
-    <div class="clipboard">
-      <span class="clip" aria-hidden="true"></span>
-      <div class="sheet">
-        <div class="sheet-title"><span class="dot-l" style="background:#7892ad"></span>飲料</div>
-        <div class="field"><label>店家名稱</label>
-          <input type="text" id="drink-shop" placeholder="請寫上飲料店家" autocomplete="off"/></div>
-        <div class="field menu-upload">
-          <div class="menu-upload-top"><span class="lbl">菜單照片（選填，可多張）</span><span class="menu-count" id="drink-menu-count"></span></div>
-          <div class="menu-thumbs" id="drink-menu-thumbs"></div>
-          <label class="btn-upload" for="drink-menu-file">＋ 夾上飲料菜單照片</label>
-          <input type="file" id="drink-menu-file" accept="image/*" multiple hidden onchange="onMenuFiles('drink', this)"/>
-        </div>
-      </div>
-    </div>
-    <div class="input-tip">午餐或飲料可只填一個，送出後會掛到點單繩上</div>
+  <div class="list-head">
+    <span class="list-title">會員名牌</span>
+    <span class="list-note">每 5 秒自動同步</span>
+  </div>
+  <div class="member-list" id="member-list">
+    <div class="empty-state"><span class="empty-plaque">載入中，請稍候…</span></div>
   </div>
 
-  <div class="btn-row" id="btn-row-input">
-    <button class="btn btn-back" onclick="showDateDialog()">← 重選日期</button>
-    <button class="btn btn-submit" onclick="submitShops()">送出 →</button>
+  <div class="bottom-bar">
+    <button class="btn btn-add" onclick="openAdd()">＋ 新增會員</button>
+    <button class="btn btn-del" onclick="openDel()">－ 刪除會員</button>
   </div>
-
-  <!-- 頁面二：點單繩＋點菜本 -->
-  <div class="page" id="page-dates">
-    <div class="sec-head">
-      <span class="sec-title">已建立的日期</span>
-      <span class="sec-note" id="dates-count"></span>
-    </div>
-    <div class="dates-body" id="dates-body">
-      <div class="dates-empty">尚未建立任何日期的餐點</div>
-    </div>
-    <button class="btn-add-date" onclick="showDateDialog()">＋ 掛上新的日期</button>
-
-    <div class="divider"></div>
-
-    <!-- 訂單查詢：點菜本 -->
-    <div class="orderpad">
-      <div class="orderpad-top"><span>點菜本・訂單查詢</span></div>
-      <div class="orderpad-body">
-        <div class="select-wrap">
-          <select id="order-date-select" class="date-select-input" onchange="loadOrdersByDate(this.value)">
-            <option value="">－ 請選擇日期 －</option>
-          </select>
-        </div>
-        <div id="order-view-result"></div>
-        <div class="tool-row">
-          <button id="btn-summary" class="wbtn ochre" onclick="showSummary()" style="display:none">算帳・總計</button>
-          <button id="btn-arrange" class="wbtn slate" onclick="showArrangement()" style="display:none">餐點整理</button>
-        </div>
-      </div>
-    </div>
-    <div id="summary-result"></div>
-    <div id="arrange-result" style="padding-bottom:14px;"></div>
-  </div>
-
-  <div class="btn-row" id="btn-row-dates"></div>
 </div>
 
-<!-- 選擇日期 -->
-<div class="overlay" id="date-overlay" style="display:none">
-  <div class="dialog">
-    <div class="dialog-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg></div>
-    <h2>選擇日期</h2>
-    <p>請選擇要新增餐點的日期</p>
-    <div class="dialog-field">
-      <label>日期</label>
-      <input type="date" id="date-picker"/>
+<!-- ─── 註冊審核 ─── -->
+<div class="overlay" id="review-overlay">
+  <div class="modal">
+    <div class="drag-handle"></div>
+    <div class="modal-head">
+      <div class="modal-icon review"><svg viewBox="0 0 24 24"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></svg></div>
+      <div>
+        <h2>新註冊申請</h2>
+        <p class="subtitle">來自註冊頁面送出的資料</p>
+      </div>
     </div>
-    <div class="dialog-btn-row">
-      <button class="btn btn-skip" onclick="skipToDatePage()">跳過</button>
-      <button class="btn btn-submit" onclick="confirmDate()">送出 →</button>
+    <span class="review-counter" id="review-counter"></span>
+    <p class="review-question">是否新增姓名 <strong id="review-name"></strong>？</p>
+    <div class="review-detail">
+      <div><span>帳號</span><span id="review-account"></span></div>
+      <div><span>申請時間</span><span id="review-time"></span></div>
+    </div>
+    <div class="modal-msg" id="review-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-submit green" id="rv-approve" onclick="reviewAction('approve')">新增</button>
+      <button class="btn-submit red"   id="rv-reject"  onclick="reviewAction('reject')">取消</button>
+      <button class="btn-cancel"       id="rv-skip"    onclick="reviewAction('skip')">略過（下次再提醒）</button>
     </div>
   </div>
 </div>
 
-<!-- 編輯訂單 -->
-<div class="edit-overlay" id="edit-overlay">
-  <div class="edit-dialog">
-    <div class="edit-dialog-title">修改點單</div>
-    <div id="edit-info"></div>
-    <div class="edit-field"><label>餐點名稱</label><input type="text" id="edit-lunch-item" placeholder="請輸入餐點名稱" autocomplete="off"/></div>
-    <div class="edit-field"><label>餐點價錢</label><input type="text" id="edit-lunch-price" placeholder="請輸入價錢" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"/></div>
-    <div class="edit-field"><label>飲料名稱</label><input type="text" id="edit-drink-item" placeholder="請輸入飲料名稱" autocomplete="off"/></div>
-    <div class="edit-field-row">
-      <div class="edit-field"><label>甜度</label><div class="edit-select-wrap"><select id="edit-sugar">
-        <option value="">—</option><option value="全糖">全糖</option><option value="少糖">少糖</option><option value="半糖">半糖</option><option value="微糖">微糖</option><option value="一分糖">一分糖</option><option value="無糖">無糖</option>
-      </select></div></div>
-      <div class="edit-field"><label>冰塊</label><div class="edit-select-wrap"><select id="edit-ice">
-        <option value="">—</option><option value="正常冰">正常冰</option><option value="少冰">少冰</option><option value="微冰">微冰</option><option value="去冰">去冰</option><option value="溫">溫</option>
-      </select></div></div>
+<!-- ─── 新增 ─── -->
+<div class="overlay" id="add-overlay">
+  <div class="modal">
+    <div class="drag-handle"></div>
+    <div class="modal-head">
+      <div class="modal-icon add"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.4 3.2-5.3 6.5-5.3 1.4 0 2.6.3 3.6 1"/><path d="M18 14v6M15 17h6"/></svg></div>
+      <div>
+        <h2>新增會員</h2>
+        <p class="subtitle">請填寫以下資料以完成新增</p>
+      </div>
     </div>
-    <div class="edit-field"><label>飲料價錢</label><input type="text" id="edit-drink-price" placeholder="請輸入價錢" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"/></div>
-    <div class="edit-field"><label>備註</label><textarea id="edit-notes" placeholder="備註（選填）" style="min-height:60px;resize:vertical;"></textarea></div>
-    <div class="edit-msg" id="edit-msg"></div>
-    <div class="edit-btn-row">
-      <button class="btn oak" onclick="closeEditModal()">取消</button>
-      <button class="btn terra" onclick="deleteEditOrder()">刪除</button>
-      <button class="btn sage" onclick="saveEditOrder()">儲存</button>
+    <div class="field">
+      <label>姓名 <span class="req">*</span></label>
+      <input type="text" id="add-name" placeholder="請輸入中文姓名" maxlength="10" oninput="validateName(this)" autocomplete="off"/>
+      <span class="field-hint" id="hint-name">僅限中文字，不可含英文或數字</span>
+    </div>
+    <div class="field">
+      <label>帳號 <span class="req">*</span></label>
+      <input type="text" id="add-account" placeholder="請輸入帳號" maxlength="20" autocomplete="off"/>
+    </div>
+    <div class="field">
+      <label>密碼 <span class="req">*</span></label>
+      <input type="text" id="add-password" placeholder="請輸入 6 位數字" maxlength="6" oninput="validatePwd(this)" autocomplete="off" inputmode="numeric"/>
+      <span class="field-hint" id="hint-pwd">須為 6 位數字（例：123456）</span>
+    </div>
+    <div class="modal-msg" id="add-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-submit green" onclick="submitAdd()">確認新增</button>
+      <button class="btn-cancel" onclick="closeModal('add-overlay')">取消返回</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 刪除 ─── -->
+<div class="overlay" id="del-overlay">
+  <div class="modal">
+    <div class="drag-handle"></div>
+    <div class="modal-head">
+      <div class="modal-icon del"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5M14 11v5"/></svg></div>
+      <div>
+        <h2>刪除會員</h2>
+        <p class="subtitle">輸入帳號後將永久刪除該筆資料</p>
+      </div>
+    </div>
+    <div class="field">
+      <label>帳號 <span class="req">*</span></label>
+      <input type="text" id="del-account" placeholder="請輸入要刪除的帳號" autocomplete="off"/>
+    </div>
+    <div class="modal-msg" id="del-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-submit red" onclick="submitDel()">確認刪除</button>
+      <button class="btn-cancel" onclick="closeModal('del-overlay')">取消返回</button>
     </div>
   </div>
 </div>
@@ -845,790 +759,403 @@
   })();
 
 
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbyACtMKVngQdstQIvWwhxhG5AdvCZElmCdKvW8kQLWguHxLCWESDlVPjm13Ae_lEgDd/exec';
-  let mealData = JSON.parse(localStorage.getItem('de_meal_data') || '{}');
-  let currentDate = '';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzebd2h7DoTUt0cTXZx-q2zkbz5DBbYvykI5OU-vIVL3TQmXJPi1tgFuesiQ2Zgw8JV/exec';
+  const POLL_MS = 5000;
 
-  // ── 菜單照片（新增）──
-  const MENU_MAX = 6;                                  // 每種菜單最多 6 張
-  let menuCache = {};                                  // 日期 → GAS 上的菜單資料
-  let menuState = { lunch: [], drink: [], ready: false };
-  // lunch / drink 每一張：舊照片 {ref}；新照片 {preview, mime}
-  // ready = 已成功讀到這個日期原本的照片（沒讀到時不送「保留清單」，避免誤刪舊照片）
-
+  /* ── 時鐘 ── */
   function updateClock() {
-    const now = new Date();
-    document.getElementById('clock').textContent =
-      now.toLocaleDateString('zh-TW') + '　' + now.toLocaleTimeString('zh-TW',{hour12:false});
+    const now  = new Date();
+    const date = now.toLocaleDateString('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit' });
+    const time = now.toLocaleTimeString('zh-TW', { hour12: false });
+    document.getElementById('clock').textContent = date + '　' + time;
   }
-  setInterval(updateClock,1000); updateClock();
+  setInterval(updateClock, 1000);
+  updateClock();
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('date-picker').value = today;
-    document.getElementById('date-overlay').style.display = 'flex';
-    loadDateSelect();
+  function setStatus(state, msg) {
+    document.getElementById('dot').className = 'dot ' + state;
+    document.getElementById('status-text').textContent = msg;
+  }
+
+  function formatDate(raw) {
+    if (!raw) return '—';
+    const d = new Date(String(raw).replace(/\//g, '-'));
+    if (!isNaN(d)) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    return String(raw).slice(0, 10);
+  }
+
+  function esc(s) {
+    return (s ?? '').toString()
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  /* ── 會員清單：每位會員一塊木吊牌，資料以刻印方式呈現（修改）── */
+  let lastSig = '';
+  let lastRows = [];
+  // 繪馬的木色：淺色松木，深淺略有不同
+  const WOODS = [
+    ['#f7f0dc', '#ece0c3'],
+    ['#f4ebd2', '#e7d7b5'],
+    ['#f8f2e2', '#efe4cb'],
+  ];
+  function colsFor() {
+    const w = document.getElementById('member-list').clientWidth || 320;
+    return w >= 430 ? 3 : 2;
+  }
+  function renderList(rows) {
+    const list  = document.getElementById('member-list');
+    const badge = document.getElementById('count-badge');
+    rows = rows || [];
+    const sig = JSON.stringify(rows) + '|' + colsFor();
+    if (sig === lastSig) return;              // 資料沒變就不重畫，吊牌不會一直跳
+    lastSig = sig; lastRows = rows; _lastCols = colsFor();
+    const firstPaint = !list.querySelector('.mtag');
+    list.classList.toggle('no-intro', !firstPaint);   // 之後重畫不再播放掉下來的動畫（修改）
+    list.innerHTML = '';
+
+    if (rows.length === 0) {
+      list.innerHTML = `<div class="empty-state"><span class="empty-plaque">目前尚無會員資料</span></div>`;
+      badge.style.display = 'none';
+      return;
+    }
+    badge.style.display = 'inline-block';
+    badge.textContent = `共 ${rows.length} 位`;
+
+    const cols = colsFor();
+    for (let r0 = 0; r0 < rows.length; r0 += cols) {
+      const row = document.createElement('div');
+      row.className = 'tag-row';
+      row.style.setProperty('--cols', cols);
+      row.innerHTML = '<span class="rail" aria-hidden="true"></span>';
+      rows.slice(r0, r0 + cols).forEach((r, k) => {
+        const i = r0 + k;
+        const [w1, w2] = WOODS[i % WOODS.length];
+        const rr = (n) => { const x = Math.sin((i + 1) * n) * 10000; return x - Math.floor(x); };   // 每塊固定的隨機值
+        const tl = Math.round(rr(5.3) * 14 - 7);   // 繩尾垂下的位置稍有不同
+        const t = document.createElement('div');
+        t.className = 'mtag';
+        t.style.cssText = `--w1:${w1};--w2:${w2};--delay:${(-(i * 0.73) % 5.5).toFixed(2)}s;--in:${(i * 0.04).toFixed(2)}s;--tilt:${(rr(12.9) * 8 - 4).toFixed(1)}deg;--dy:${(rr(78.2) * 12).toFixed(0)}px`;
+        t.innerHTML = `
+          <div class="swing">
+            <svg class="loop" viewBox="0 0 24 46" aria-hidden="true">
+              <path d="M5 0 C 7 16, 10 28, 12 38"/><path d="M19 0 C 17 16, 14 28, 12 38"/>
+              <ellipse cx="12" cy="39" rx="4.6" ry="3.8" fill="#c21f22" stroke="none"/>
+              <path d="M9.5 38.5 q2.5 -2.5 5 0" stroke="#e8585a" stroke-width="1.2"/>
+            </svg>
+            <svg class="tails" viewBox="0 0 110 150" aria-hidden="true">
+              <path d="M2 0 C 26 4, 52 14, 70 44 S ${84 + tl} 112, ${88 + tl} 148"/>
+              <path d="M3 1 C 30 8, 58 22, 74 52 S ${94 + tl} 108, ${100 + tl} 140"/>
+            </svg>
+            <div class="plate">
+              <span class="hole"></span>
+              <svg class="motif" viewBox="0 0 60 50" aria-hidden="true">
+                <path d="M30 47 C 12 36, 2 26, 2 15 C 2 7 8 2 15 2 C 22 2 27 6 30 11 C 33 6 38 2 45 2 C 52 2 58 7 58 15 C 58 26 48 36 30 47 Z"/>
+                <circle cx="21" cy="19" r="4.2"/><path d="M13 35 C 13 28 17 25 21 25 C 25 25 29 28 29 35"/>
+                <circle cx="39" cy="19" r="4.2"/><path d="M31 35 C 31 28 35 25 39 25 C 43 25 47 28 47 35"/>
+                <path d="M27 31 Q 30 28.5 33 31"/>
+              </svg>
+              <div class="info">
+                <span class="nm">${esc(r.name)}</span>
+                <span class="ln"><i>帳號</i><b>${esc(r.account)}</b></span>
+                <span class="ln pw"><i>密碼</i><b>${esc(r.password)}</b></span>
+                <span class="ln"><i>日期</i><b>${formatDate(r.time)}</b></span>
+              </div>
+              <span class="pray">社工科</span>
+            </div>
+          </div>`;
+        // 手指碰到時晃一下
+        t.addEventListener('touchstart', () => {
+          const s = t.querySelector('.swing');
+          s.style.animation = 'none'; void s.offsetWidth; s.style.animation = 'swing 1.2s ease-out';
+        }, { passive: true });
+        row.appendChild(t);
+      });
+      list.appendChild(row);
+    }
+  }
+  // 螢幕寬度改變時（例如手機轉橫），重新排每排幾塊
+  // 只有「每排幾塊」真的改變時才重排；手機捲動時網址列伸縮會觸發 resize，不能每次都重畫（修改）
+  let _rz, _lastCols = 0;
+  addEventListener('resize', () => {
+    clearTimeout(_rz);
+    _rz = setTimeout(() => {
+      const c = colsFor();
+      if (c === _lastCols) return;
+      _lastCols = c; lastSig = ''; renderList(lastRows);
+    }, 200);
   });
 
-  async function confirmDate() {
-    const val = document.getElementById('date-picker').value;
-    if (!val) { alert('請選擇日期'); return; }
-    currentDate = val;
-    const d = new Date(val+'T00:00:00');
-    const label = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    document.getElementById('input-date-badge').textContent = label;
-    if (mealData[currentDate]) {
-      document.getElementById('lunch-shop').value = mealData[currentDate].lunch||'';
-      document.getElementById('drink-shop').value = mealData[currentDate].drink||'';
+  async function fetchData() {
+    setStatus('busy', '同步中…');
+    try {
+      const res  = await fetch(GAS_URL + '?action=getMembers', { cache: 'no-store' });
+      const json = await res.json();
+      if (json.status === 'ok') {
+        renderList(json.data);
+        setStatus('ok', '已同步');
+        document.getElementById('last-sync').textContent =
+          '更新 ' + new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      } else {
+        setStatus('err', '讀取失敗');
+      }
+    } catch {
+      setStatus('err', '連線失敗');
+    }
+  }
+
+  /* ══════════ 註冊審核 ══════════
+   * 新增：移到會員名單
+   * 取消：刪除這筆申請
+   * 略過：只在這次瀏覽中忽略（存在記憶體），重新進入 de-name.html 會再次提示
+   */
+  const skipped = new Set();   // 本次瀏覽略過的帳號
+  let pendingQueue = [];       // 尚待處理（未略過）的申請
+  let allPending = [];         // 全部待審核（含已略過）
+  let reviewing = null;        // 目前顯示的那一筆
+  let reviewBusy = false;
+
+  function anyModalOpen() {
+    return !!document.querySelector('.overlay.active');
+  }
+
+  function updatePendingBadge() {
+    const b = document.getElementById('pending-badge');
+    if (allPending.length > 0) {
+      b.style.display = 'inline-block';
+      b.textContent = `待審核 ${allPending.length}`;
     } else {
-      document.getElementById('lunch-shop').value='';
-      document.getElementById('drink-shop').value='';
+      b.style.display = 'none';
     }
-    document.getElementById('date-overlay').style.display='none';
-    showPage('page-input');
-    document.getElementById('btn-row-input').style.display='flex';
-    document.getElementById('btn-row-dates').style.display='none';
-    await loadMenuForDate(currentDate);   // （新增）帶出這個日期已上傳的菜單照片
   }
 
-  /* ── 菜單照片（新增）── */
-  async function loadMenuForDate(date) {
-    menuState = { lunch: [], drink: [], ready: false };
-    renderMenuThumbs('lunch'); renderMenuThumbs('drink');
-    ['lunch','drink'].forEach(t => document.getElementById(t+'-menu-count').textContent = '讀取照片中…');
-    const ok = menuCache[date] ? true : await loadDateSelect();
-    if (date !== currentDate) return;   // 讀取途中又換了日期
-    const m = menuCache[date];
-    if (m) {
-      menuState.lunch = (m.lunchMenu || []).map(ref => ({ ref }));
-      menuState.drink = (m.drinkMenu || []).map(ref => ({ ref }));
-      // 這台裝置沒有本機紀錄時，用 Google Sheet 的店家名稱
-      const lunchEl = document.getElementById('lunch-shop'), drinkEl = document.getElementById('drink-shop');
-      if (!lunchEl.value && !drinkEl.value) { lunchEl.value = m.lunch || ''; drinkEl.value = m.drink || ''; }
-    }
-    menuState.ready = ok;
-    renderMenuThumbs('lunch'); renderMenuThumbs('drink');
+  // 在狀態列顯示待審核讀取狀況（找問題用）
+  function setPendingDiag(text) {
+    const el = document.getElementById('pending-diag');
+    el.textContent = text;
+    el.style.display = text ? 'block' : 'none';
   }
 
-  function renderMenuThumbs(type) {
-    const box  = document.getElementById(type+'-menu-thumbs');
-    const list = menuState[type];
-    box.innerHTML = '';
-    list.forEach((it, i) => {
-      const d = document.createElement('div');
-      d.className = 'menu-thumb';
-      const img = document.createElement('img');
-      img.alt = (type==='lunch'?'午餐':'飲料') + '菜單第 ' + (i+1) + ' 張';
-      if (it.ref) img.onerror = () => menuImgFallback(img, it.ref, 600);
-      img.src = it.preview || menuImgSrc(it.ref, 600);
-      img.addEventListener('click', () => openMenuViewer(list.map(x => x.preview || x.ref), i));
-      const rm = document.createElement('button');
-      rm.type = 'button'; rm.className = 'rm'; rm.textContent = '✕';
-      rm.setAttribute('aria-label', '移除這張照片');
-      rm.addEventListener('click', () => { list.splice(i, 1); renderMenuThumbs(type); });
-      d.append(img, rm);
-      if (!it.ref) { const b = document.createElement('span'); b.className = 'new-badge'; b.textContent = '新'; d.appendChild(b); }
-      box.appendChild(d);
-    });
-    document.getElementById(type+'-menu-count').textContent = list.length ? `${list.length} / ${MENU_MAX} 張` : '';
-  }
+  async function fetchPending() {
+    try {
+      const res  = await fetch(GAS_URL + '?action=getPending', { cache: 'no-store' });
+      const json = await res.json();
 
-  async function onMenuFiles(type, input) {
-    const files = [...input.files].filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
-    input.value = '';
-    const room = MENU_MAX - menuState[type].length;
-    if (room <= 0) { alert(`每種菜單最多 ${MENU_MAX} 張，請先移除舊照片`); return; }
-    if (files.length > room) alert(`每種菜單最多 ${MENU_MAX} 張，只會加入前 ${room} 張`);
-    const count = document.getElementById(type+'-menu-count');
-    for (const f of files.slice(0, room)) {
-      count.textContent = '處理照片中…';
-      try {
-        menuState[type].push({ preview: await compressImage(f), mime: 'image/jpeg' });
-      } catch {
-        alert('「' + f.name + '」無法讀取，請改用 JPG 或 PNG 照片');
+      // 舊版後端不認得 getPending，會回 {error:'Account not found'}
+      if (json.error === 'Account not found' || (!json.status && !json.data)) {
+        const id = GAS_URL.split('/s/')[1].split('/')[0];
+        setPendingDiag('⚠ 目前連到的網址跑的是舊程式（沒有 getPending）。這個頁面連的是：…'
+          + id.slice(0, 12) + '…' + id.slice(-8)
+          + '。請到 Apps Script「部署 → 管理部署作業」，確認這個網址就是你更新成新版本的那一個。');
+        return;
       }
-      renderMenuThumbs(type);
+      if (json.status !== 'ok') {
+        setPendingDiag('⚠ 待審核讀取失敗：' + (json.message || json.error || '未知錯誤'));
+        return;
+      }
+      setPendingDiag('');
+
+      allPending = json.data || [];
+      pendingQueue = allPending.filter(r => !skipped.has(r.account));
+      updatePendingBadge();
+
+      // 沒有其他視窗開著時才自動跳出
+      if (pendingQueue.length > 0 && !anyModalOpen()) showReview();
+    } catch (err) {
+      setPendingDiag('⚠ 待審核連線失敗：' + err.message);
     }
   }
 
-  // 縮小照片再上傳：最長邊 2000px、JPG，菜單上的小字仍看得清楚
-  function compressImage(file, maxSide = 2000, quality = 0.85) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-        const c = document.createElement('canvas');
-        c.width  = Math.round(img.naturalWidth  * scale);
-        c.height = Math.round(img.naturalHeight * scale);
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL('image/jpeg', quality));
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
-      img.src = url;
+  function showReview() {
+    reviewing = pendingQueue[0];
+    if (!reviewing) { closeModal('review-overlay'); return; }
+
+    document.getElementById('review-counter').textContent =
+      `待審核 第 1 筆 / 共 ${pendingQueue.length} 筆`;
+    document.getElementById('review-name').textContent    = reviewing.name;
+    document.getElementById('review-account').textContent = reviewing.account;
+    document.getElementById('review-time').textContent    = reviewing.time || '—';
+    document.getElementById('review-msg').className = 'modal-msg';
+    setReviewButtons(false);
+    document.getElementById('review-overlay').classList.add('active');
+  }
+
+  function setReviewButtons(disabled) {
+    ['rv-approve','rv-reject','rv-skip'].forEach(id => {
+      document.getElementById(id).disabled = disabled;
     });
   }
 
-
-  function skipToDatePage() {
-    document.getElementById('date-overlay').style.display='none';
-    showPage('page-dates');
-    document.getElementById('btn-row-input').style.display='none';
-    document.getElementById('btn-row-dates').style.display='none';
-    renderDateButtons();
+  function nextReview() {
+    pendingQueue = pendingQueue.filter(r => r.account !== reviewing.account);
+    if (pendingQueue.length > 0) showReview();
+    else { reviewing = null; closeModal('review-overlay'); }
   }
 
-  function showDateDialog() { document.getElementById('date-overlay').style.display='flex'; }
+  async function reviewAction(kind) {
+    if (!reviewing || reviewBusy) return;
 
-  async function submitShops() {
-    const lunch = document.getElementById('lunch-shop').value.trim();
-    const drink = document.getElementById('drink-shop').value.trim();
-    if (!lunch && !drink) { alert('請至少填入午餐或飲料的店家名稱'); return; }
-    if (!lunch && menuState.lunch.length) { alert('已上傳午餐菜單照片，請填寫午餐店家名稱'); return; }
-    if (!drink && menuState.drink.length) { alert('已上傳飲料菜單照片，請填寫飲料店家名稱'); return; }
-    const btn = document.querySelector('#btn-row-input .btn-submit');
-    if (btn.disabled) return;
-    const newOf = t => menuState[t].filter(x => !x.ref).map(x => ({ data: x.preview, mime: x.mime }));
-    const payload = { action:'saveMealMenu', date:currentDate, lunch, drink,
-                      lunchMenuNew: newOf('lunch'), drinkMenuNew: newOf('drink') };
-    if (menuState.ready) {   // 有讀到原本的照片，才告訴 GAS 要保留哪些（被 ✕ 的會移除）
-      payload.lunchMenuKeep = menuState.lunch.filter(x => x.ref).map(x => x.ref);
-      payload.drinkMenuKeep = menuState.drink.filter(x => x.ref).map(x => x.ref);
+    if (kind === 'skip') {
+      skipped.add(reviewing.account);
+      nextReview();
+      return;
     }
-    const hasNew = payload.lunchMenuNew.length + payload.drinkMenuNew.length > 0;
-    btn.disabled=true; btn.textContent = hasNew ? '上傳照片中…' : '送出中…';
-    try {
-      const res = await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-        body:JSON.stringify(payload)});
-      const json = await res.json();
-      if (json.status==='ok') {
-        if (hasNew && !Array.isArray(json.lunchMenu))
-          alert('⚠ 店家已儲存，但照片沒有存到。\nGAS 還是舊版本，請到「管理部署作業」建立新版本後再上傳一次。');
-        if (Array.isArray(json.lunchMenu))
-          menuCache[currentDate] = { date: currentDate, lunch, drink, lunchMenu: json.lunchMenu, drinkMenu: json.drinkMenu };
-        menuState = { lunch: [], drink: [], ready: false };
-        mealData[currentDate]={lunch,drink};
-        localStorage.setItem('de_meal_data',JSON.stringify(mealData));
-        showPage('page-dates');
-        document.getElementById('btn-row-input').style.display='none';
-        renderDateButtons();
-        showToast(json.isUpdate?'✅ 已更新到 Google Sheets':'✅ 已新增到 Google Sheets');
-        loadDateSelect();
-      } else { alert('⚠ 送出失敗：'+(json.message||'未知錯誤')); }
-    } catch { alert('⚠ 連線失敗，請確認網路後重試'); }
-    finally { btn.disabled=false; btn.textContent='送出 →'; }
-  }
 
-  function showToast(msg) {
-    let t=document.getElementById('toast');
-    if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-20px);background:linear-gradient(175deg,#fffdf6,#f4eee4);color:#2f2a24;border-left:4px solid #6f8a68;padding:12px 20px;border-radius:3px;font-size:0.92rem;font-weight:700;z-index:1000;opacity:0;transition:all 0.3s;box-shadow:6px 10px 20px rgba(60,40,20,0.25);max-width:320px;width:90%;text-align:center;font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;';document.body.appendChild(t);}
-    t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
-    setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(-20px)';},2500);
-  }
+    reviewBusy = true;
+    setReviewButtons(true);
+    showMsg('review-msg', kind === 'approve' ? '新增中…' : '取消中…', 'info');
 
-  let closedDates = new Set(); // 已結單日期集合
-
-  async function loadClosedDates() {
-    try {
-      const res  = await fetch(`${GAS_URL}?action=getMealClosedDates`,{cache:'no-store'});
-      const json = await res.json();
-      if (json.status==='ok') closedDates = new Set(json.data);
-    } catch {}
-  }
-
-  /* ── 從 Google Sheet 讀取已建立的日期（修正：原本只讀這台裝置的本機紀錄）── */
-  async function syncMealData() {
-    try {
-      const res  = await fetch(`${GAS_URL}?action=getMealMenu`,{cache:'no-store'});
-      const json = await res.json();
-      if (json.status !== 'ok' || !Array.isArray(json.data)) return false;
-      const fresh = {};
-      json.data.forEach(item => {
-        if (!item.date) return;
-        fresh[item.date] = { lunch: item.lunch || '', drink: item.drink || '' };
-        menuCache[item.date] = item;
-      });
-      mealData = fresh;   // 以 Google Sheet 為準，其他裝置新增/刪除的也會同步
-      localStorage.setItem('de_meal_data', JSON.stringify(mealData));
-      return true;
-    } catch { return false; }   // 連不上時沿用本機紀錄
-  }
-
-  async function renderDateButtons() {
-    const body=document.getElementById('dates-body'),count=document.getElementById('dates-count');
-    if (!body.querySelector('.date-btn')) {
-      body.innerHTML=`<div class="dates-empty">載入中…</div>`;
-    }
-    const [synced] = await Promise.all([syncMealData(), loadClosedDates()]);
-    if (!synced) showToast('⚠ 無法連線 Google Sheets，目前顯示的是這台裝置的紀錄');
-    const keys=Object.keys(mealData).sort().reverse();
-    const firstPaint = !body.querySelector('.ticket');
-    body.innerHTML='';
-    body.classList.toggle('no-intro', !firstPaint);
-    if (!keys.length) {
-      body.innerHTML=`<div class="dates-empty">尚未建立任何日期的餐點</div>`;
-      count.textContent=''; return;
-    }
-    count.textContent=`共 ${keys.length} 個日期`;
-    // 每個日期是一張點單，用曬衣夾掛在麻繩上（修改）
-    keys.forEach((dateKey,i)=>{
-      const data=mealData[dateKey];
-      const d=new Date(dateKey+'T00:00:00');
-      const label=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      const weekday='日一二三四五六'[d.getDay()];
-      const isClosed = closedDates.has(dateKey);
-      const x = Math.sin((i + 3) * 7.3) * 10000, tilt = ((x - Math.floor(x)) * 1.6 - 0.8).toFixed(2);
-      const row=document.createElement('div'); row.className='ticket-row';
-      const t=document.createElement('div');
-      t.className='ticket'+(isClosed?' is-closed':'');
-      t.setAttribute('role','button'); t.tabIndex=0;
-      t.style.cssText=`--tilt:${tilt}deg;--in:${(i*0.05).toFixed(2)}s`;
-      t.innerHTML=`
-        <span class="pin" aria-hidden="true"></span>
-        ${isClosed?'<span class="closed-stamp">已結單</span>':''}
-        <div class="t-head"><span class="t-date">${label}</span><span class="t-wk">星期${weekday}</span></div>
-        <div class="t-row"><i>午餐</i><span class="t-shop lunch">${data.lunch?esc(data.lunch):'<span class="t-none">—</span>'}</span></div>
-        <div class="t-row"><i>飲料</i><span class="t-shop drink">${data.drink?esc(data.drink):'<span class="t-none">—</span>'}</span></div>
-        <div class="t-actions">
-          <button class="t-btn ${isClosed?'reopen':'close'}" type="button">${isClosed?'取消結單':'結單'}</button>
-          <button class="t-btn del" type="button">刪除</button>
-        </div>`;
-      const [bClose,bDel]=t.querySelectorAll('.t-btn');
-      bClose.addEventListener('click',e=>{e.stopPropagation();toggleCloseDate(dateKey,isClosed);});
-      bDel.addEventListener('click',e=>{e.stopPropagation();deleteDate(dateKey);});
-      t.addEventListener('click',()=>openDateDetail(dateKey));
-      row.appendChild(t); body.appendChild(row);
-    });
-  }
-
-  /* ── 結單 / 取消結單 ── */
-  async function toggleCloseDate(dateKey, isClosed) {
-    const d=new Date(dateKey+'T00:00:00');
-    const label=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const action = isClosed ? 'openMealDate' : 'closeMealDate';
-    const confirmMsg = isClosed
-      ? `確定要取消「${label}」的結單嗎？`
-      : `確定要結單「${label}」嗎？\n結單後使用者將無法再點餐。`;
-    if (!confirm(confirmMsg)) return;
-    try {
-      const res  = await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-        body:JSON.stringify({action, date:dateKey})});
-      const json = await res.json();
-      if (json.status==='ok') {
-        if (isClosed) closedDates.delete(dateKey);
-        else closedDates.add(dateKey);
-        showToast(isClosed ? '🔓 已取消結單 '+label : '🔒 已結單 '+label);
-        renderDateButtons();
-      } else { alert('⚠ 操作失敗：'+(json.message||'未知錯誤')); }
-    } catch { alert('⚠ 連線失敗，請稍後再試'); }
-  }
-
-  async function deleteDate(dateKey) {
-    const d=new Date(dateKey+'T00:00:00');
-    const label=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if (!confirm(`確定要刪除「${label}」的餐點資料嗎？`)) return;
-    try {
-      const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-        body:JSON.stringify({action:'deleteMealMenu',date:dateKey})});
-      const json=await res.json();
-      if (json.status!=='ok') { alert('⚠ Google Sheets 刪除失敗：'+(json.message||'未知錯誤')); return; }
-    } catch { alert('⚠ 連線失敗，無法同步刪除 Google Sheets'); return; }
-    delete mealData[dateKey];
-    localStorage.setItem('de_meal_data',JSON.stringify(mealData));
-    renderDateButtons();
-    showToast('🗑 已刪除 '+label);
-    loadDateSelect();
-    // 若目前查詢選單選的就是被刪的日期，清空結果
-    const sel=document.getElementById('order-date-select');
-    if (sel.value===dateKey) { sel.value=''; document.getElementById('order-view-result').innerHTML=''; }
-  }
-
-  function openDateDetail(dateKey) {
-    const data=mealData[dateKey];
-    const d=new Date(dateKey+'T00:00:00');
-    const label=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    alert(`${label}\n\n午餐：${data.lunch||'（未填）'}\n飲料：${data.drink||'（未填）'}\n\n（詳細菜單功能開發中）`);
-  }
-
-  function showPage(id) {
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-  }
-
-  /* ── 下拉選單：從 GAS 載入日期 ── */
-  async function loadDateSelect() {
-    try {
-      const res  = await fetch(`${GAS_URL}?action=getMealMenu`,{cache:'no-store'});
-      const json = await res.json();
-      const sel  = document.getElementById('order-date-select');
-      const prev = sel.value;
-      sel.innerHTML='<option value="">－ 請選擇日期 －</option>';
-      if (json.status==='ok') {   // （新增）順便記下每個日期的菜單照片
-        menuCache = {};
-        json.data.forEach(item => { menuCache[item.date] = item; });
-      }
-      if (json.status==='ok' && json.data.length>0) {
-        const sorted=[...json.data].sort((a,b)=>b.date.localeCompare(a.date));
-        sorted.forEach(item=>{
-          const opt=document.createElement('option');
-          opt.value=item.date; opt.textContent=item.date;
-          sel.appendChild(opt);
-        });
-        // 若之前有選取值且還存在，保持選取
-        if (prev && [...sel.options].some(o=>o.value===prev)) sel.value=prev;
-      }
-      return json.status==='ok';
-    } catch { return false; }
-  }
-
-  /* ── 依日期載入訂單 ── */
-  async function loadOrdersByDate(date) {
-    const result=document.getElementById('order-view-result');
-    const btnSummary=document.getElementById('btn-summary');
-    const summaryResult=document.getElementById('summary-result');
-    btnSummary.style.display='none';
-    summaryResult.innerHTML='';
-    document.getElementById('btn-arrange').style.display='none';
-    document.getElementById('arrange-result').innerHTML='';
-    if (!date) { result.innerHTML=''; return; }
-    result.innerHTML='<div class="order-empty">載入中…</div>';
-    try {
-      const res  = await fetch(`${GAS_URL}?action=getMealOrders&date=${encodeURIComponent(date)}`,{cache:'no-store'});
-      const json = await res.json();
-      if (json.status!=='ok'||!json.data.length) {
-        result.innerHTML='<div class="order-empty">此日期尚無訂單</div>'; return;
-      }
-      const rows=json.data;
-      const nameCount = {}; // 追蹤每個姓名出現次數（用於 rowIndex）
-      result.innerHTML=`
-        <div class="order-count-line">共 <span class="order-count-badge">${rows.length} 筆</span><span class="order-tip">點一下該筆可修改</span></div>
-        <div class="order-list" id="order-tbody"></div>`;
-      // 每筆訂單：姓名、午餐、飲料、備註各一行（修改）
-      const tbody = document.getElementById('order-tbody');
-      rows.forEach((r, k) => {
-        const nm = r.name || '';
-        if (nameCount[nm] === undefined) nameCount[nm] = 0;
-        const idx = nameCount[nm];
-        nameCount[nm]++;
-        const it = document.createElement('div');
-        it.className = 'ord';
-        it.title = '點一下修改這筆';
-        it.innerHTML = `
-          <span class="o-no">${k + 1}</span><span class="o-edit">✎</span>
-          <span class="o-name">${esc(r.name)}</span>
-          <div class="o-row"><i>午餐</i><span>${lunchLine(r)}</span></div>
-          <div class="o-row"><i>飲料</i><span>${drinkLine(r)}</span></div>
-          ${String(r.notes ?? '').trim() ? `<div class="o-row"><i>備註</i><span class="o-memo">${esc(r.notes)}</span></div>` : ''}`;
-        it.addEventListener('click', () => openEditModal(r, idx, date));
-        tbody.appendChild(it);
-      });
-      // 顯示總計按鈕和餐點整理按鈕
-      btnSummary.style.display='inline-flex';
-      btnSummary._rows = rows;
-      btnSummary._date = date;
-      const btnArrange = document.getElementById('btn-arrange');
-      btnArrange.style.display='inline-flex';
-      document.getElementById('arrange-result').innerHTML='';
-    } catch { result.innerHTML='<div class="order-empty">⚠ 載入失敗，請稍後再試</div>'; }
-  }
-
-  /* ── 訂單清單：組成同一行的文字（新增） ── */
-  function priceTag(p) {
-    const v = String(p ?? '').trim();
-    return v ? `<span class="ol-price">$${esc(v)}</span>` : '';
-  }
-  function lunchLine(r) {
-    if (!String(r.lunchItem ?? '').trim()) return '<span class="ol-none">—</span>';
-    return `<span class="ol-item">${esc(r.lunchItem)}</span>${priceTag(r.lunchPrice)}`;
-  }
-  function drinkLine(r) {
-    if (!String(r.drinkItem ?? '').trim()) return '<span class="ol-none">—</span>';
-    const opts = [r.sugar, r.ice].map(v => String(v ?? '').trim()).filter(Boolean).join('／');
-    return `<span class="ol-item">${esc(r.drinkItem)}</span>`
-         + (opts ? `<span class="ol-opt">${esc(opts)}</span>` : '')
-         + priceTag(r.drinkPrice);
-  }
-
-  /* ── 總計計算 ── */
-  async function showSummary() {
-    const btn = document.getElementById('btn-summary');
-    const rows = btn._rows || [];
-    const date = btn._date || '';
-    const result = document.getElementById('summary-result');
-    if (!rows.length) return;
-
-    const names = [...new Set(rows.map(r => r.name).filter(Boolean))];
-    const personData = names.map(name => {
-      const personRows = rows.filter(r => r.name === name);
-      const lunchTotal = personRows.reduce((sum, r) => sum + (parseInt(r.lunchPrice) || 0), 0);
-      const drinkTotal = personRows.reduce((sum, r) => sum + (parseInt(r.drinkPrice) || 0), 0);
-      return { name, lunchTotal, drinkTotal };
-    });
-    const dateLunchTotal = rows.reduce((sum, r) => sum + (parseInt(r.lunchPrice) || 0), 0);
-    const dateDrinkTotal = rows.reduce((sum, r) => sum + (parseInt(r.drinkPrice) || 0), 0);
-    const dateTotal = dateLunchTotal + dateDrinkTotal;
-
-    // 總計做成一張收據（修改）
-    const money = v => v > 0 ? '$' + v : '—';
-    result.innerHTML = `
-      <div class="summary-wrap">
-        <div class="receipt">
-          <div class="r-title">訂 餐 收 據</div>
-          <div class="r-sub">${esc(date)}・共 ${names.length} 人</div>
-          <div class="r-hr"></div>
-          <div class="r-line head"><span>姓名</span><span>午餐</span><span>飲料</span></div>
-          ${personData.map(p=>`<div class="r-line"><span class="r-name">${esc(p.name)}</span><span>${money(p.lunchTotal)}</span><span>${money(p.drinkTotal)}</span></div>`).join('')}
-          <div class="r-hr"></div>
-          <div class="r-line sub"><span>小計</span><span>$${dateLunchTotal}</span><span>$${dateDrinkTotal}</span></div>
-          <div class="r-hr"></div>
-          <div class="r-total"><span>總計</span><span>$${dateTotal}</span></div>
-        </div>
-        <div id="summary-save-msg" class="save-msg"></div>
-      </div>`;
-
-    // 同步寫入 Google Sheets「午餐總價」
     try {
       const res = await fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({
-          action: 'saveMealSummary',
-          date,
-          personRows: personData,
-          dateLunchTotal,
-          dateDrinkTotal,
-          dateTotal
+          action: kind === 'approve' ? 'approvePending' : 'rejectPending',
+          account: reviewing.account
         })
       });
       const json = await res.json();
-      const msg = document.getElementById('summary-save-msg');
+
       if (json.status === 'ok') {
-        msg.style.color = '#4f6b48';
-        msg.textContent = '已同步儲存至 Google Sheets「午餐總價」';
+        allPending = allPending.filter(r => r.account !== reviewing.account);
+        updatePendingBadge();
+        if (kind === 'approve') fetchData();
+        nextReview();
       } else {
-        msg.style.color = '#e05555';
-        msg.textContent = '⚠ 儲存失敗：' + (json.message || '未知錯誤');
+        showMsg('review-msg', '⚠ ' + (json.message || '處理失敗'), 'err');
+        setReviewButtons(false);
+        fetchPending();
       }
     } catch {
-      const msg = document.getElementById('summary-save-msg');
-      msg.style.color = '#e05555';
-      msg.textContent = '⚠ 連線失敗，無法儲存總計';
+      showMsg('review-msg', '⚠ 連線失敗，請稍後再試', 'err');
+      setReviewButtons(false);
+    } finally {
+      reviewBusy = false;
     }
   }
 
-  /* ── 餐點整理 ── */
-  // ── 社區醫學（2040 帳號）的訂單（新增）──
-  //  前台用 2040 登入訂餐時，名字會存成「姓名（社區醫學科）」
-  const SM_RE  = /\s*[（(]社區醫學科[）)]\s*$/;
-  const isSM   = name => SM_RE.test(String(name || ''));
-  const smBase = name => String(name || '').replace(SM_RE, '').trim();
-  const smName = name => isSM(name) ? smBase(name) + ' 社醫' : String(name || '');   // 存進 Sheet 用
-  // 分成本科、社區醫學兩組，各自照品項排序
-  function splitSM(list, sortKey) {
-    const by = (a, b) => sortKey(a.item).localeCompare(sortKey(b.item), 'zh-TW');
-    return [list.filter(r => !isSM(r.name)).sort(by), list.filter(r => isSM(r.name)).sort(by)];
-  }
-
-  async function showArrangement() {
-    const btn  = document.getElementById('btn-summary');
-    const rows = btn._rows || [];
-    const date = btn._date || '';
-    const result = document.getElementById('arrange-result');
-    if (!rows.length) return;
-
-    // 排序函式：數字→大寫英文→小寫英文→注音→其他
-    function sortKey(str) {
-      const s = String(str || '').trim();
-      if (!s) return '\uffff';
-      const c = s.charCodeAt(0);
-      if (c >= 48 && c <= 57)   return '0' + s;  // 數字
-      if (c >= 65 && c <= 90)   return '1' + s;  // 大寫英文
-      if (c >= 97 && c <= 122)  return '2' + s;  // 小寫英文
-      if (c >= 0x3105 && c <= 0x312E) return '3' + s; // 注音
-      return '4' + s; // 其他（中文等）
-    }
-
-    // 本科、社區醫學（2040 帳號）分開（修改）
-    const [lunchView, lunchSM] = splitSM(rows.filter(r => r.lunchItem).map(r => ({ item: r.lunchItem, name: r.name, price: r.lunchPrice })), sortKey);
-    const [drinkView, drinkSM] = splitSM(rows.filter(r => r.drinkItem).map(r => ({ item: r.drinkItem, sugar: r.sugar, ice: r.ice, name: r.name, price: r.drinkPrice })), sortKey);
-
-    // ── 午餐整理、飲料整理：寫入 Google Sheet（本科在前、社醫在後，社醫的名字存成「姓名 社醫」）──
-    const lunchRows = [...lunchView, ...lunchSM].map(r => ({ item: r.item, name: smName(r.name) }));
-    const drinkRows = [...drinkView, ...drinkSM].map(r => ({ item: r.item, sugar: r.sugar, ice: r.ice, name: smName(r.name) }));
-
-    // 名字前面加上價錢，中間空一格；社區醫學的黑板只寫姓名
-    const whoWithPrice = r => {
-      const p = String(r.price ?? '').trim();
-      return (p ? `<span class="pr">$${esc(p)}</span> ` : '') + esc(isSM(r.name) ? smBase(r.name) : r.name);
-    };
-    const lunchLine = r => `<div class="cb-line"><span>${esc(r.item)}</span><span class="who">${whoWithPrice(r)}</span></div>`;
-    const drinkLine = r => `<div class="cb-line"><span>${esc(r.item)}<span class="opt">${esc([r.sugar, r.ice].filter(Boolean).join('／'))}</span></span><span class="who">${whoWithPrice(r)}</span></div>`;
-    // 社區醫學的黑板：一定出現，沒有訂就寫「無午餐資料／無飲料資料」
-    const smBoards =
-      `<div class="chalkboard"><div class="cb-title lunch">午餐整理<span class="cb-unit">（社區醫學）</span></div>${lunchSM.length ? lunchSM.map(lunchLine).join('') : '<div class="cb-empty">無午餐資料</div>'}</div>` +
-      `<div class="chalkboard"><div class="cb-title drink">飲料整理<span class="cb-unit">（社區醫學）</span></div>${drinkSM.length ? drinkSM.map(drinkLine).join('') : '<div class="cb-empty">無飲料資料</div>'}</div>`;
-
-    // 餐點整理寫在黑板上（修改）
-    result.innerHTML = `
-      <div class="chalkboard">
-        <div class="cb-title lunch">午餐整理</div>
-        ${lunchView.length ? lunchView.map(lunchLine).join('') : '<div class="cb-empty">無午餐資料</div>'}
-        <div id="lunch-arrange-msg" class="save-msg"></div>
-      </div>
-      <div class="chalkboard">
-        <div class="cb-title drink">飲料整理</div>
-        ${drinkView.length ? drinkView.map(drinkLine).join('') : '<div class="cb-empty">無飲料資料</div>'}
-        <div id="drink-arrange-msg" class="save-msg"></div>
-      </div>${smBoards}`;
-
-    // 同步寫入 GAS
-    try {
-      const [lunchRes, drinkRes] = await Promise.all([
-        fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain'},
-          body: JSON.stringify({ action:'saveLunchSummary', date, rows: lunchRows }) }),
-        fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain'},
-          body: JSON.stringify({ action:'saveDrinkSummary', date, rows: drinkRows }) })
-      ]);
-      const lunchJson = await lunchRes.json();
-      const drinkJson = await drinkRes.json();
-
-      const lMsg = document.getElementById('lunch-arrange-msg');
-      const dMsg = document.getElementById('drink-arrange-msg');
-      lMsg.style.color = lunchJson.status==='ok' ? '#cfe6c2' : '#ffb3a3';
-      lMsg.textContent = lunchJson.status==='ok' ? '已同步儲存至「午餐整理」' : '⚠ 儲存失敗：'+(lunchJson.message||'');
-      dMsg.style.color = drinkJson.status==='ok' ? '#cfe6c2' : '#ffb3a3';
-      dMsg.textContent = drinkJson.status==='ok' ? '已同步儲存至「飲料整理」' : '⚠ 儲存失敗：'+(drinkJson.message||'');
-    } catch {
-      const lMsg = document.getElementById('lunch-arrange-msg');
-      if (lMsg) { lMsg.style.color='#e05555'; lMsg.textContent='⚠ 連線失敗'; }
+  // 點「待審核 N」徽章：把略過的也重新叫出來
+  function reopenReview() {
+    skipped.clear();
+    pendingQueue = [...allPending];
+    if (pendingQueue.length > 0) {
+      document.querySelectorAll('.overlay.active').forEach(o => o.classList.remove('active'));
+      showReview();
     }
   }
 
-  let _editData = null; // 目前編輯的資料
+  /* ── 啟動與輪詢 ── */
+  fetchData();
+  fetchPending();
+  setInterval(() => { fetchData(); fetchPending(); }, POLL_MS);
 
-  function openEditModal(row, rowIndex, date) {
-    _editData = { row, rowIndex, date };
-    document.getElementById('edit-info').textContent = `${date}　${row.name}`;
-    document.getElementById('edit-lunch-item').value  = row.lunchItem  || '';
-    document.getElementById('edit-lunch-price').value = row.lunchPrice || '';
-    document.getElementById('edit-drink-item').value  = row.drinkItem  || '';
-    document.getElementById('edit-sugar').value       = row.sugar      || '';
-    document.getElementById('edit-ice').value         = row.ice        || '';
-    document.getElementById('edit-drink-price').value = row.drinkPrice || '';
-    document.getElementById('edit-notes').value       = row.notes      || '';
-    document.getElementById('edit-msg').textContent   = '';
-    document.getElementById('edit-overlay').classList.add('show');
-  }
-
-  function closeEditModal() {
-    document.getElementById('edit-overlay').classList.remove('show');
-    _editData = null;
-  }
-
-  async function saveEditOrder() {
-    if (!_editData) return;
-    const { row, rowIndex, date } = _editData;
-    const lunchItem  = document.getElementById('edit-lunch-item').value.trim();
-    const lunchPrice = document.getElementById('edit-lunch-price').value.trim();
-    const drinkItem  = document.getElementById('edit-drink-item').value.trim();
-    const sugar      = document.getElementById('edit-sugar').value;
-    const ice        = document.getElementById('edit-ice').value;
-    const drinkPrice = document.getElementById('edit-drink-price').value.trim();
-    const notes      = document.getElementById('edit-notes').value.trim();
-    const msg        = document.getElementById('edit-msg');
-
-    msg.style.color = '#a07858';
-    msg.textContent = '儲存中…';
-
-    try {
-      const res  = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({
-          action: 'updateMealOrder',
-          date, name: row.name, rowIndex,
-          lunchItem, lunchPrice, drinkItem, sugar, ice, drinkPrice, notes
-        })
-      });
-      const json = await res.json();
-      if (json.status === 'ok') {
-        msg.style.color = '#04a87e';
-        msg.textContent = '✅ 已更新';
-        setTimeout(async () => {
-          closeEditModal();
-          await loadOrdersByDate(date);
-          await refreshSummarySheets(date);
-        }, 800);
-      } else {
-        msg.style.color = '#e05555';
-        msg.textContent = '⚠ 失敗：' + (json.message || '未知錯誤');
-      }
-    } catch {
-      msg.style.color = '#e05555';
-      msg.textContent = '⚠ 連線失敗';
+  /* ── 驗證 ── */
+  function validateName(input) {
+    const v = input.value;
+    const hint = document.getElementById('hint-name');
+    if (!v) {
+      input.className = ''; hint.className = 'field-hint';
+      hint.textContent = '僅限中文字，不可含英文或數字';
+    } else if (/^[\u4e00-\u9fff\u3400-\u4dbf]+$/.test(v)) {
+      input.className = 'ok-field'; hint.className = 'field-hint ok';
+      hint.textContent = '✓ 格式正確';
+    } else {
+      input.className = 'error'; hint.className = 'field-hint err';
+      hint.textContent = '⚠ 只能輸入中文字';
     }
   }
 
-  async function deleteEditOrder() {
-    if (!_editData) return;
-    const { row, rowIndex, date } = _editData;
-    if (!confirm(`確定要刪除「${row.name}」的這筆資料嗎？`)) return;
-
-    const msg = document.getElementById('edit-msg');
-    msg.style.color = '#a07858';
-    msg.textContent = '刪除中…';
-
-    try {
-      // 1. 刪除午餐前台資料
-      const res  = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'deleteMealOrder', date, name: row.name, rowIndex })
-      });
-      const json = await res.json();
-      if (json.status !== 'ok') {
-        msg.style.color = '#e05555';
-        msg.textContent = '⚠ 刪除失敗：' + (json.message || '未知錯誤');
-        return;
-      }
-
-      msg.style.color = '#04a87e';
-      msg.textContent = '✅ 已刪除';
-
-      setTimeout(async () => {
-        closeEditModal();
-        // 重新載入訂單
-        await loadOrdersByDate(date);
-        // 同步更新午餐整理、飲料整理、午餐總價
-        const btn = document.getElementById('btn-summary');
-        if (btn._rows) await refreshSummarySheets(date);
-      }, 800);
-
-    } catch {
-      msg.style.color = '#e05555';
-      msg.textContent = '⚠ 連線失敗';
+  function validatePwd(input) {
+    input.value = input.value.replace(/\D/g,'').slice(0,6);
+    const v = input.value;
+    const hint = document.getElementById('hint-pwd');
+    if (!v) {
+      input.className = ''; hint.className = 'field-hint';
+      hint.textContent = '須為 6 位數字（例：123456）';
+    } else if (v.length === 6) {
+      input.className = 'ok-field'; hint.className = 'field-hint ok';
+      hint.textContent = '✓ 格式正確';
+    } else {
+      input.className = 'error'; hint.className = 'field-hint err';
+      hint.textContent = `⚠ 已輸入 ${v.length} 位，還需 ${6-v.length} 位`;
     }
   }
 
-  /* ── 刪除後重新計算並同步寫入三個工作表 ── */
-  async function refreshSummarySheets(date) {
-    try {
-      const res  = await fetch(`${GAS_URL}?action=getMealOrders&date=${encodeURIComponent(date)}`,{cache:'no-store'});
-      const json = await res.json();
-      if (json.status !== 'ok') return;
-      const rows = json.data;
-
-      // 重新計算
-      const names = [...new Set(rows.map(r => r.name).filter(Boolean))];
-      const personData = names.map(name => {
-        const pr = rows.filter(r => r.name === name);
-        return {
-          name,
-          lunchTotal: pr.reduce((s,r) => s + (parseInt(r.lunchPrice)||0), 0),
-          drinkTotal: pr.reduce((s,r) => s + (parseInt(r.drinkPrice)||0), 0)
-        };
-      });
-      const dateLunchTotal = rows.reduce((s,r) => s + (parseInt(r.lunchPrice)||0), 0);
-      const dateDrinkTotal = rows.reduce((s,r) => s + (parseInt(r.drinkPrice)||0), 0);
-      const dateTotal = dateLunchTotal + dateDrinkTotal;
-
-      function sortKey(str) {
-        const s = String(str||'').trim(); if(!s) return '\uffff';
-        const c = s.charCodeAt(0);
-        if(c>=48&&c<=57) return '0'+s; if(c>=65&&c<=90) return '1'+s;
-        if(c>=97&&c<=122) return '2'+s; if(c>=0x3105&&c<=0x312E) return '3'+s;
-        return '4'+s;
-      }
-      // 本科在前、社區醫學在後，社醫的名字存成「姓名 社醫」（修改）
-      const lunchRows = splitSM(rows.filter(r=>r.lunchItem).map(r=>({item:r.lunchItem,name:r.name})), sortKey).flat()
-                          .map(r=>({item:r.item,name:smName(r.name)}));
-      const drinkRows = splitSM(rows.filter(r=>r.drinkItem).map(r=>({item:r.drinkItem,sugar:r.sugar,ice:r.ice,name:r.name})), sortKey).flat()
-                          .map(r=>({item:r.item,sugar:r.sugar,ice:r.ice,name:smName(r.name)}));
-
-      // 同步寫入
-      await Promise.all([
-        fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-          body:JSON.stringify({action:'saveMealSummary',date,personRows:personData,dateLunchTotal,dateDrinkTotal,dateTotal})}),
-        fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-          body:JSON.stringify({action:'saveLunchSummary',date,rows:lunchRows})}),
-        fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-          body:JSON.stringify({action:'saveDrinkSummary',date,rows:drinkRows})})
-      ]);
-    } catch {}
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'modal-msg show ' + type;
   }
 
-  // 點擊 overlay 背景關閉
-  document.getElementById('edit-overlay').addEventListener('click', function(e) {
-    if (e.target === this) closeEditModal();
-  });
-
-  /* ── 菜單照片：網址與放大檢視（新增）── */
-  function isMenuRef(x) { return !/^(https?:|data:)/.test(x); }   // 雲端硬碟檔案 ID
-  function menuImgSrc(x, w) {
-    return isMenuRef(x) ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(x)}&sz=w${w || 600}` : x;
-  }
-  function menuImgFallback(img, x, w) {   // 縮圖網址失敗時換另一個網址
-    if (img.dataset.fb || !isMenuRef(x)) return;
-    img.dataset.fb = '1';
-    img.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(x)}=w${w || 1600}`;
-  }
-  let mvList = [], mvIdx = 0;
-  function ensureMenuViewer() {
-    let v = document.getElementById('menu-viewer');
-    if (v) return v;
-    v = document.createElement('div');
-    v.id = 'menu-viewer'; v.className = 'menu-viewer';
-    v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', '菜單照片');
-    v.innerHTML = `<img id="mv-img" alt="菜單照片"/>
-      <div class="mv-bar">
-        <button class="mv-btn" id="mv-prev" aria-label="上一張">‹</button>
-        <span id="mv-count"></span>
-        <button class="mv-btn" id="mv-next" aria-label="下一張">›</button>
-        <a class="mv-btn" id="mv-open" target="_blank" rel="noopener">原圖</a>
-        <button class="mv-btn" id="mv-close">✕ 關閉</button>
-      </div>`;
-    document.body.appendChild(v);
-    v.addEventListener('click', e => { if (e.target === v) closeMenuViewer(); });
-    v.querySelector('#mv-prev').onclick = () => { mvIdx = (mvIdx - 1 + mvList.length) % mvList.length; showMenuViewer(); };
-    v.querySelector('#mv-next').onclick = () => { mvIdx = (mvIdx + 1) % mvList.length; showMenuViewer(); };
-    v.querySelector('#mv-close').onclick = closeMenuViewer;
-    document.addEventListener('keydown', e => {
-      if (!v.classList.contains('show')) return;
-      if (e.key === 'Escape') closeMenuViewer();
-      if (e.key === 'ArrowLeft'  && mvList.length > 1) v.querySelector('#mv-prev').click();
-      if (e.key === 'ArrowRight' && mvList.length > 1) v.querySelector('#mv-next').click();
+  function openAdd() {
+    ['add-name','add-account','add-password'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = ''; el.className = '';
     });
-    return v;
-  }
-  function openMenuViewer(list, idx) {
-    if (!list || !list.length) return;
-    mvList = list; mvIdx = idx || 0;
-    ensureMenuViewer().classList.add('show');
-    showMenuViewer();
-  }
-  function showMenuViewer() {
-    const x = mvList[mvIdx];
-    const img = document.getElementById('mv-img');
-    img.dataset.fb = '';
-    img.onerror = () => menuImgFallback(img, x, 2000);
-    img.src = menuImgSrc(x, 2000);
-    const many = mvList.length > 1;
-    document.getElementById('mv-prev').style.display = many ? '' : 'none';
-    document.getElementById('mv-next').style.display = many ? '' : 'none';
-    document.getElementById('mv-count').textContent = many ? `${mvIdx + 1} / ${mvList.length}` : '';
-    const open = document.getElementById('mv-open');
-    if (x.startsWith('data:')) open.style.display = 'none';
-    else { open.style.display = ''; open.href = isMenuRef(x) ? `https://drive.google.com/file/d/${x}/view` : x; }
-  }
-  function closeMenuViewer() {
-    const v = document.getElementById('menu-viewer');
-    if (v) v.classList.remove('show');
+    document.getElementById('hint-name').className = 'field-hint';
+    document.getElementById('hint-name').textContent = '僅限中文字，不可含英文或數字';
+    document.getElementById('hint-pwd').className = 'field-hint';
+    document.getElementById('hint-pwd').textContent = '須為 6 位數字（例：123456）';
+    document.getElementById('add-msg').className = 'modal-msg';
+    document.getElementById('add-overlay').classList.add('active');
   }
 
-  function esc(s){return(s??'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function openDel() {
+    document.getElementById('del-account').value = '';
+    document.getElementById('del-msg').className = 'modal-msg';
+    document.getElementById('del-overlay').classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  async function submitAdd() {
+    const name     = document.getElementById('add-name').value.trim();
+    const account  = document.getElementById('add-account').value.trim();
+    const password = document.getElementById('add-password').value.trim();
+
+    if (!name || !account || !password) { showMsg('add-msg','⚠ 請填寫所有欄位','err'); return; }
+    if (!/^[\u4e00-\u9fff\u3400-\u4dbf]+$/.test(name)) { showMsg('add-msg','⚠ 姓名只能輸入中文字','err'); return; }
+    if (!/^\d{6}$/.test(password)) { showMsg('add-msg','⚠ 密碼須為 6 位數字','err'); return; }
+
+    showMsg('add-msg','送出中…','info');
+    try {
+      const res  = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ action:'addMember', name, account, password })
+      });
+      const json = await res.json();
+      if (json.status === 'ok') { closeModal('add-overlay'); fetchData(); }
+      else showMsg('add-msg','⚠ ' + (json.message || '新增失敗'),'err');
+    } catch { showMsg('add-msg','⚠ 連線失敗','err'); }
+  }
+
+  async function submitDel() {
+    const account = document.getElementById('del-account').value.trim();
+    if (!account) { showMsg('del-msg','⚠ 請輸入帳號','err'); return; }
+
+    showMsg('del-msg','處理中…','info');
+    try {
+      const res  = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ action:'deleteMember', account })
+      });
+      const json = await res.json();
+      if (json.status === 'ok') { closeModal('del-overlay'); fetchData(); }
+      else showMsg('del-msg','⚠ ' + (json.message || '找不到該帳號'),'err');
+    } catch { showMsg('del-msg','⚠ 連線失敗','err'); }
+  }
+
+  // 點背景關閉（審核視窗除外，避免誤觸跳過決定）
+  document.querySelectorAll('.overlay').forEach(el => {
+    if (el.id === 'review-overlay') return;
+    el.addEventListener('click', e => { if (e.target === el) el.classList.remove('active'); });
+  });
 </script>
 </body>
 </html>
