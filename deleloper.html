@@ -192,7 +192,7 @@
         }
         .slot {
             position: relative; z-index: 1;
-            width: 22%; max-width: 92px; height: 100%;
+            width: 18.5%; max-width: 86px; height: 100%;   /* 五塊吊牌（修改） */
             border: none; background: none; padding: 0;
             cursor: pointer; font-family: inherit;
             -webkit-tap-highlight-color: transparent;
@@ -437,6 +437,7 @@
             <button class="slot" id="devices" data-url="de-device.html" aria-label="設備系統" style="--c1:#7892ad;--c2:#536f8b;--delay:-1.3s"><span class="peg"></span><span class="swing"><span class="cord"></span><span class="plate"><span class="hole"></span><span class="ic"><svg viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10" rx="1.2"/><path d="M2.5 18.5h19"/><path d="M10 18.5l.6-1.4h2.8l.6 1.4"/></svg></span><span class="lb">設備<br>系統</span></span><span class="pend-badge" id="pend-badge"></span></span></button>
             <button class="slot" id="supplies" data-url="de-Stationery.html" aria-label="文具系統" style="--c1:#cfab62;--c2:#a8833a;--delay:-2.6s"><span class="peg"></span><span class="swing"><span class="cord"></span><span class="plate"><span class="hole"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="lb">文具<br>系統</span></span></span></button>
             <button class="slot" id="meals" data-url="de-meal.html" aria-label="訂餐系統" style="--c1:#88a77a;--c2:#617f55;--delay:-0.7s"><span class="peg"></span><span class="swing"><span class="cord"></span><span class="plate"><span class="hole"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20h8"/><path d="M9 8c0-1.5 1-1.8 1-3.3M12.5 8c0-1.5 1-1.8 1-3.3"/></svg></span><span class="lb">訂餐<br>系統</span></span></span></button>
+            <button class="slot" id="loop" data-url="LOOP.html" aria-label="抽獎輪盤" style="--c1:#b48aa0;--c2:#86607a;--delay:-2s"><span class="peg"></span><span class="swing"><span class="cord"></span><span class="plate"><span class="hole"></span><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 6v15M4.5 13.5h15M6.7 8.2l10.6 10.6M17.3 8.2L6.7 18.8"/><path d="M10.2 2.5h3.6L12 5.6z"/></svg></span><span class="lb">抽獎<br>輪盤</span></span></span></button>
         </div>
         <div class="hook-hint">點選吊牌即可進入</div>
         <div class="dots" id="dots"></div>
@@ -741,7 +742,7 @@
         //    只保留「訂餐系統」與「返回」，其他球、歸還確認、連線狀態都不顯示
         const MEAL_ONLY_ADMIN = localStorage.getItem('adminMealOnly') === '1';
         if (MEAL_ONLY_ADMIN) {
-            ['members', 'devices', 'supplies'].forEach(id => document.getElementById(id).remove());
+            ['members', 'devices', 'supplies', 'loop'].forEach(id => document.getElementById(id).remove());   // （修改）輪盤也不顯示
             document.getElementById('dots').style.display = 'none';
             document.getElementById('sys-status').style.display = 'none';
             document.getElementById('welcome').textContent = '社區醫學科 你好';
