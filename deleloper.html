@@ -404,6 +404,27 @@
         .check-dev div { padding: 4px 0; border-bottom: 1px dashed var(--hair); }
         .check-dev div:last-child { border-bottom: none; }
 
+        /* ── 抽獎輪盤：先選日期（新增）── */
+        .loop-date { display: flex; justify-content: center; }
+        .loop-date input[type="date"] {
+            width: 220px; max-width: 100%; height: 46px; text-align: center; -webkit-appearance: none; appearance: none;
+            border: 2px solid rgba(134,96,122,0.7); border-radius: 4px; background: rgba(255,255,255,0.8);
+            color: #6e4a63; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1.05rem; outline: none;
+        }
+        .loop-sub { font-size: 0.76rem; color: var(--muted); letter-spacing: 0.08em; text-align: left; margin-bottom: -4px; }
+        .loop-dates { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; text-align: left; }
+        .loop-dates:empty::before { content: '還沒有抽獎紀錄'; color: #a99e90; font-size: 0.84rem; }
+        .loop-dates.loading:empty::before { content: '讀取中…'; }
+        .loop-day {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+            padding: 9px 12px; border-radius: 4px; border: 1px solid #e0d3c4; background: #fff; cursor: pointer;
+            font-family: inherit; color: var(--ink); text-align: left;
+        }
+        .loop-day b { font-family: 'Noto Serif TC', serif; font-size: 1rem; }
+        .loop-day small { color: var(--muted); font-size: 0.76rem; }
+        .loop-day:active { background: #f7f0f4; }
+        .btn-loop-go { background: #86607a; color: #fffaf2; border: 1px solid #86607a; box-shadow: 3px 5px 10px rgba(110,74,99,0.25); }
+
         @media (max-width: 480px) {
             .container { padding: 28px 18px 20px; }
             .stage { margin-left: -18px; margin-right: -18px; }
@@ -466,6 +487,21 @@
             <div class="check-btns">
                 <button class="btn-check-ok" id="btn-check-ok">確認</button>
                 <button class="btn-check-skip" id="btn-check-skip">略過</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 抽獎輪盤：選擇日期（新增） -->
+    <div class="check-overlay" id="loop-overlay" role="dialog" aria-modal="true" aria-label="選擇抽獎日期">
+        <div class="check-box">
+            <div class="check-icon" style="color:#86607a"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg></div>
+            <div class="check-text">選擇抽獎日期</div>
+            <div class="loop-date"><input type="date" id="loop-date-input"/></div>
+            <div class="loop-sub">或點選已建立的日期：</div>
+            <div class="loop-dates" id="loop-dates"></div>
+            <div class="check-btns">
+                <button class="btn-check-skip" id="btn-loop-cancel">取消</button>
+                <button class="btn-loop-go" id="btn-loop-go">進入抽獎</button>
             </div>
         </div>
     </div>
@@ -786,7 +822,46 @@
                 veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: 360, fill: 'forwards' });
                 setTimeout(() => { window.location.href = url; }, 680);
             }
-            document.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => enter(s)));
+            document.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => {
+                if (s.id === 'loop') openLoopDate(); else enter(s);   // （修改）抽獎輪盤先選日期
+            }));
+
+            // ── 抽獎輪盤：選擇日期後才進入（新增）──
+            const loopOv = document.getElementById('loop-overlay');
+            const pad2 = n => String(n).padStart(2, '0');
+            const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+            function goLoop(date) {
+                if (!date) { document.getElementById('loop-date-input').focus(); return; }
+                loopOv.classList.remove('show');
+                const el = document.getElementById('loop');
+                el.dataset.url = 'LOOP.html?date=' + encodeURIComponent(date);
+                enter(el);
+            }
+            async function openLoopDate() {
+                if (leaving) return;
+                document.getElementById('loop-date-input').value = todayStr();
+                const box = document.getElementById('loop-dates');
+                box.innerHTML = ''; box.classList.add('loading');
+                loopOv.classList.add('show');
+                try {
+                    const json = await (await fetch(SCRIPT_URL + '?action=getLotteryDates', { cache: 'no-store' })).json();
+                    box.innerHTML = '';
+                    (json.status === 'ok' ? json.data : []).forEach(d => {
+                        const b = document.createElement('button');
+                        b.type = 'button'; b.className = 'loop-day';
+                        const wk = '日一二三四五六'[new Date(d.date + 'T00:00:00').getDay()] || '';
+                        b.innerHTML = '<b></b><small></small>';
+                        b.querySelector('b').textContent = d.date + (wk ? '（' + wk + '）' : '');
+                        b.querySelector('small').textContent = `${d.count} 項禮品・已抽 ${d.drawn} 項`;
+                        b.addEventListener('click', () => goLoop(d.date));
+                        box.appendChild(b);
+                    });
+                } catch (e) { box.innerHTML = ''; }
+                box.classList.remove('loading');
+            }
+            document.getElementById('btn-loop-go').addEventListener('click', () => goLoop(document.getElementById('loop-date-input').value));
+            document.getElementById('btn-loop-cancel').addEventListener('click', () => loopOv.classList.remove('show'));
+            loopOv.addEventListener('click', e => { if (e.target === loopOv) loopOv.classList.remove('show'); });
             // 手機沒有滑鼠移入：手指碰到時也讓牌子晃一下
             document.querySelectorAll('.slot').forEach(s => s.addEventListener('touchstart', () => {
                 const w = s.querySelector('.swing');
