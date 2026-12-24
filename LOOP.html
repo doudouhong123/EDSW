@@ -171,10 +171,10 @@
     .win-empty { color: #c3b6a3; font-family: 'LXGW WenKai TC', sans-serif; }
 
     /* 調整模式 */
-    .gift-card.edit { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 6px; }
-    .gift-card.edit .ctl { grid-column: 2; }
+    .gift-card.edit { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 8px; }
+    .gift-card.edit .ctl { flex: 1 1 100%; flex-wrap: wrap; }
     .gift-card.edit .gt-in {
-      width: 100%; min-width: 0; padding: 3px 2px; border: none; border-bottom: 1.5px solid rgba(60,70,90,0.35);
+      flex: 1 1 90px; width: auto; min-width: 0; padding: 3px 2px; border: none; border-bottom: 1.5px solid rgba(60,70,90,0.35);
       background: transparent; outline: none; font: inherit; color: #1e2733;
     }
     .gift-card.edit .gt-in:focus { border-bottom-color: var(--sage); }
@@ -280,6 +280,60 @@
       font-family: 'LXGW WenKai TC', 'Noto Sans TC', sans-serif; pointer-events: none; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ── 抽獎日期（新增）── */
+    .date-badge {
+      margin-top: 10px; display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer;
+      padding: 5px 14px; border: 2px solid rgba(134,96,122,0.65); border-radius: 4px; background: rgba(255,255,255,0.55);
+      color: #6e4a63; font-family: 'Noto Serif TC', serif; font-weight: 700; transform: rotate(-1deg);
+    }
+    .date-badge small { font-size: 0.72rem; letter-spacing: 0.14em; }
+    .date-badge b { font-size: 1.05rem; letter-spacing: 0.04em; }
+    .date-badge i { font-style: normal; font-size: 0.8rem; opacity: .7; }
+    .date-card { text-align: center; }
+    .date-card input[type="date"] {
+      width: 220px; max-width: 100%; height: 46px; margin: 12px 0 14px; text-align: center; -webkit-appearance: none; appearance: none;
+      border: 2px solid rgba(134,96,122,0.7); border-radius: 4px; background: rgba(255,255,255,0.8);
+      color: #6e4a63; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1.05rem; outline: none;
+    }
+    .d-sub { font-size: 0.76rem; color: var(--muted); text-align: left; margin-bottom: 6px; }
+    .d-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; margin-bottom: 16px; text-align: left; }
+    .d-list:empty::before { content: '還沒有抽獎紀錄'; color: #a99e90; font-size: 0.84rem; }
+    .d-day { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 4px;
+      border: 1px solid #e0d3c4; background: #fff; cursor: pointer; font-family: inherit; color: var(--ink); }
+    .d-day.on { border-color: #86607a; box-shadow: 0 0 0 2px rgba(134,96,122,0.2); }
+    .d-day b { font-family: 'Noto Serif TC', serif; } .d-day small { color: var(--muted); font-size: 0.76rem; }
+    .d-btns { display: flex; justify-content: center; gap: 10px; }
+    .plum { background: linear-gradient(175deg, #a47d93, #7d566f); }
+
+    /* ── 禮品照片（新增）── */
+    .gift-card .thumb { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 3px; object-fit: cover; cursor: zoom-in;
+      background: #eee; box-shadow: 0 0 0 1px rgba(120,100,70,0.2), 1px 2px 3px rgba(60,40,20,0.2); }
+    .ledger.editing .gift-table col.c1 { width: 70%; }
+    .th-wrap { position: relative; flex: 0 0 auto; }
+    .gift-card.edit .thumb { width: 40px; height: 40px; display: block; }
+    .th-wrap .th-x { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; border: none; padding: 0;
+      background: rgba(40,30,20,0.75); color: #fff; font-size: 0.62rem; cursor: pointer; }
+    .ctl .ph { width: auto; padding: 0 9px; color: #6e4a63; border-color: rgba(134,96,122,0.45); }
+    .ctl .ph:disabled { opacity: .6; }
+    .add-gift .ph-add { background: #fff; color: #6e4a63; border: 1px solid rgba(134,96,122,0.45); }
+    .add-gift .ph-prev { width: 38px; height: 38px; border-radius: 3px; object-fit: cover; flex: 0 0 auto; }
+    .prize-photo { display: none; margin: 0; padding: 8px 8px 10px; background: #fff; border-radius: 2px; transform: rotate(-1.2deg);
+      box-shadow: 0 0 0 1px rgba(120,100,70,0.1), 4px 8px 16px rgba(70,50,30,0.2); width: min(100%, 300px); position: relative; }
+    .prize-photo.show { display: block; animation: photoIn .4s cubic-bezier(.2,.8,.2,1); }
+    @keyframes photoIn { from { opacity: 0; transform: translateY(8px) rotate(-1.2deg); } to { opacity: 1; } }
+    .prize-photo::before { content: ''; position: absolute; top: -8px; left: 50%; width: 58px; height: 16px; margin-left: -29px;
+      background: rgba(244,211,94,0.7); transform: rotate(-3deg); }
+    .prize-photo img { display: block; width: 100%; max-height: 230px; object-fit: contain; background: #f6f2ea; cursor: zoom-in; }
+    .prize-photo figcaption { margin-top: 8px; text-align: center; font-family: 'LXGW WenKai TC', sans-serif; font-weight: 700; color: #6b4a30; overflow-wrap: anywhere; }
+    .prize-photo figcaption small { color: #a8574a; font-size: 0.72rem; letter-spacing: 0.12em; margin-right: 6px; }
+    .w-photo { display: none; margin: 12px auto 0; max-width: 240px; padding: 6px; background: #fff; box-shadow: 2px 4px 10px rgba(60,40,20,0.2); transform: rotate(1.5deg); }
+    .w-photo.show { display: block; }
+    .w-photo img { display: block; width: 100%; max-height: 200px; object-fit: contain; }
+    .photo-viewer { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(30,22,14,0.9); cursor: zoom-out; }
+    .photo-viewer.show { display: flex; }
+    .photo-viewer img { max-width: 100%; max-height: calc(100dvh - 40px); object-fit: contain; border-radius: 3px; background: #fff; }
+
     /* 從後台進入時以「浮現」方式出現 */
     html.fade-in { background: #efe6d8; }
     html.fade-in body { animation: pageFloatIn 0.8s cubic-bezier(.2,.8,.2,1) both; }
@@ -312,6 +366,7 @@
     <div id="clock">載入中…</div>
     <h1 class="site-title">抽獎輪盤</h1>
     <div class="site-sub">義大社工科</div>
+    <button class="date-badge" id="date-badge" type="button"><small>抽獎日期</small><b id="date-text">—</b><i>✎ 換日期</i></button>
   </header>
 
   <div class="layout">
@@ -321,7 +376,7 @@
         <span class="ledger-title">禮品清單</span>
         <span class="ledger-note" id="ledger-note"></span>
       </div>
-      <div class="edit-tip">調整中：▲▼ 移動禮品順序、✕ 刪除；姓名欄可直接輸入或 ✕ 刪除。改好後按「完成調整」。</div>
+      <div class="edit-tip">調整中：▲▼ 移動禮品順序、✕ 刪除禮品、📷 上傳或更換照片（照片右上角 ✕ 移除）；姓名欄可直接輸入或 ✕ 刪除。改好後按「完成調整」。</div>
       <table class="gift-table">
         <colgroup><col class="c1"/><col/></colgroup>
         <thead><tr><th>禮品</th><th>姓名</th></tr></thead>
@@ -346,6 +401,8 @@
         <canvas id="wheel" aria-label="抽獎輪盤"></canvas>
       </div>
       <div class="spin-row"><button class="wbtn terra" id="btn-spin" type="button">開始抽獎</button></div>
+      <!-- 本輪禮品的照片（新增） -->
+      <figure class="prize-photo" id="prize-photo"><img id="prize-photo-img" alt="本輪禮品照片"/><figcaption><small>本輪禮品</small><span id="prize-photo-cap"></span></figcaption></figure>
 
       <div class="pool">
         <div class="pool-head"><span class="pool-title">輪盤名單</span><span class="pool-count" id="pool-count"></span></div>
@@ -366,12 +423,29 @@
   <div class="win-card">
     <div class="w-label" id="w-label">恭喜得獎</div>
     <div class="w-prize" id="w-prize"></div>
+    <div class="w-photo" id="w-photo"><img id="w-photo-img" alt="禮品照片"/></div>
     <div class="w-name" id="w-name"></div>
     <div class="w-cong">恭喜中獎！</div>
     <button class="wbtn sage" id="btn-win-ok" type="button">好</button>
   </div>
 </div>
 <div id="toast"></div>
+
+<!-- 選擇抽獎日期（新增） -->
+<div class="win-overlay" id="date-overlay" role="dialog" aria-modal="true" aria-label="選擇抽獎日期">
+  <div class="win-card date-card">
+    <div class="w-label">選擇抽獎日期</div>
+    <input type="date" id="date-input"/>
+    <div class="d-sub">或點選已建立的日期：</div>
+    <div class="d-list" id="d-list"></div>
+    <div class="d-btns">
+      <button class="wbtn oak" id="btn-date-cancel" type="button">取消</button>
+      <button class="wbtn plum" id="btn-date-ok" type="button">確定</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="photo-file" accept="image/*" hidden/>
+<div class="photo-viewer" id="photo-viewer"><img id="pv-img" alt="禮品照片"/></div>
 
 <script>
         // ══ 光線隨時間變化（新增）══
@@ -641,7 +715,8 @@
 
   // ══════════════════════════════
   //  抽獎輪盤
-  //  資料存在這台裝置的瀏覽器（localStorage），重新整理或關掉再開都還在
+  //  禮品清單存在 Google Sheet「抽獎」工作表（依日期）；這台裝置也留一份
+  //  輪盤名單存在這台裝置的瀏覽器（localStorage），重新整理或關掉再開都還在
   //  prizes：禮品（依順序抽），winner = { name, fromWheel }
   //  pool：輪盤上的姓名；pending：剛抽中、還留在輪盤上的人（下一輪開始時移除）
   // ══════════════════════════════
@@ -654,11 +729,12 @@
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (d && Array.isArray(d.prizes) && Array.isArray(d.pool)) return { prizes: d.prizes, pool: d.pool, pending: d.pending || null, rot: +d.rot || 0 };
+      if (d && Array.isArray(d.prizes) && Array.isArray(d.pool)) return { date: d.date || '', prizes: d.prizes, pool: d.pool, pending: d.pending || null, rot: +d.rot || 0 };
     } catch (e) {}
-    return { prizes: [], pool: [], pending: null, rot: 0 };
+    return { date: '', prizes: [], pool: [], pending: null, rot: 0 };
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} scheduleSync(); }
+  // 存在這台裝置（底線開頭的暫存欄位，例如照片預覽，不存）
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) {} scheduleSync(); }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const $ = id => document.getElementById(id);
   const TAU = Math.PI * 2;
@@ -668,8 +744,8 @@
   }
 
   // ══════════════════════════════
-  //  同步到 Google Sheet「抽獎」工作表（新增）
-  //  A=日期 B=獎項 C=姓名；禮品清單有變動就整份存回去
+  //  同步到 Google Sheet「抽獎」工作表（修改：依抽獎日期）
+  //  日期、獎項、姓名、圖片；只讀／只存「目前選的日期」那幾列，其他日期不動
   //  打開頁面時先讀 Sheet，所以換一台裝置也看得到同一份
   //  （輪盤名單只存在這台裝置）
   // ══════════════════════════════
@@ -679,11 +755,11 @@
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
-  const sheetRows = () => S.prizes.map(p => ({ date: p.date || today(), prize: String(p.text || '').trim(), name: p.winner ? p.winner.name : '' }));
+  const sheetRows = () => S.prizes.map(p => ({ prize: String(p.text || '').trim(), name: p.winner ? p.winner.name : '', photo: p.photo || '' }));
   const sigOf = rows => JSON.stringify(rows);
   function setSync(state, text) { const el = $('sync'); el.className = 'sync ' + state; el.textContent = text; }
   function scheduleSync() {
-    if (!sheetReady) return;                         // 還沒讀到 Sheet 前不寫，避免蓋掉別台的資料
+    if (!sheetReady || !S.date) return;                         // 還沒讀到 Sheet 前不寫，避免蓋掉別台的資料
     if (sigOf(sheetRows()) === lastSig) return;      // 只有禮品清單變了才存
     clearTimeout(syncTimer);
     setSync('busy', '有變更，準備儲存…');
@@ -691,14 +767,15 @@
   }
   async function pushSync() {
     if (syncing) { syncAgain = true; return; }
-    const rows = sheetRows(), sig = sigOf(rows);
+    if (!sheetReady || !S.date) return;
+    const rows = sheetRows(), sig = sigOf(rows), date = S.date;
     if (sig === lastSig) { setSync('ok', '已儲存到 Google Sheet「抽獎」'); return; }
     syncing = true; setSync('busy', '儲存到 Google Sheet 中…');
     try {
       const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'saveLottery', rows }) });
+        body: JSON.stringify({ action: 'saveLottery', date, rows }) });
       const json = await res.json();
-      if (json.status === 'ok') { lastSig = sig; setSync('ok', '已儲存到 Google Sheet「抽獎」'); }
+      if (json.status === 'ok') { if (date === S.date) lastSig = sig; setSync('ok', '已儲存到 Google Sheet「抽獎」'); }
       else if (/未知的動作/.test(json.error || json.message || '')) setSync('err', '⚠ Apps Script 還是舊版本，請部署「新版本」後再試');
       else setSync('err', '⚠ 儲存失敗：' + (json.message || '未知錯誤'));
     } catch (e) { setSync('err', '⚠ 連線失敗，資料先存在這台裝置，稍後會再試'); setTimeout(scheduleSync, 15000); }
@@ -708,12 +785,17 @@
     }
   }
   async function pullSheet() {
+    if (!S.date) return;
     if (spinning || adjusting || syncing || syncTimer && sigOf(sheetRows()) !== lastSig) return;
+    const reqDate = S.date;
     try {
-      const res = await fetch(GAS_URL + '?action=getLottery', { cache: 'no-store' });
+      setSync('busy', '讀取 ' + reqDate + ' 的抽獎資料…');
+      const res = await fetch(GAS_URL + '?action=getLottery&date=' + encodeURIComponent(reqDate), { cache: 'no-store' });
       const json = await res.json();
-      if (json.status !== 'ok' || !Array.isArray(json.data)) {
-        setSync('err', '⚠ Apps Script 還沒更新到新版本，資料先存在這台裝置'); return;
+      if (reqDate !== S.date) return;                 // 讀取途中換了日期
+      // 舊版 Apps Script 不認得日期，存檔會蓋掉其他日期 → 先不同步
+      if (json.status !== 'ok' || !Array.isArray(json.data) || json.date === undefined) {
+        setSync('err', '⚠ Apps Script 還沒更新到新版本（需要 lottery-date-photo-v15），資料先存在這台裝置'); return;
       }
       if (spinning || adjusting) return;
       sheetReady = true;
@@ -722,17 +804,125 @@
       }
       // 以 Sheet 為準；這台裝置記得是「從輪盤抽中」的人，刪除時才會放回輪盤
       const fromWheel = new Map(S.prizes.filter(p => p.winner).map(p => [p.winner.name, p.winner.fromWheel]));
-      S.prizes = json.data.map(r => ({
-        id: uid(), text: r.prize || '（未命名禮品）', date: r.date || today(),
-        winner: r.name ? { name: r.name, fromWheel: !!fromWheel.get(r.name) } : null
-      }));
+      const prev = S.prizes;
+      S.prizes = json.data.map((r, i) => {
+        const photo = Array.isArray(r.photo) ? (r.photo[0] || '') : String(r.photo || '');
+        const p = { id: uid(), text: r.prize || '（未命名禮品）', photo,
+          winner: r.name ? { name: r.name, fromWheel: !!fromWheel.get(r.name) } : null };
+        const old = prev.find(o => o.photo && o.photo === photo && o._preview);   // 剛上傳的照片先用手機裡的預覽
+        if (old) p._preview = old._preview;
+        return p;
+      });
       if (S.pending && !S.prizes.some(p => p.winner && p.winner.name === S.pending)) S.pending = null;
       lastSig = sigOf(sheetRows());
       renderAll();
-      setSync('ok', '已和 Google Sheet「抽獎」同步');
+      setSync('ok', `已讀取 ${reqDate} 的抽獎資料（${S.prizes.length} 項）`);
     } catch (e) { setSync('err', '⚠ 無法連線 Google Sheet，目前顯示這台裝置的資料'); }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pullSheet(); });
+
+  // ══ 抽獎日期（新增）══
+  const qDate = (new URLSearchParams(location.search).get('date') || '').trim();
+  const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  function showDate() {
+    $('date-text').textContent = S.date || '請選擇';
+    const wk = S.date ? '日一二三四五六'[new Date(S.date + 'T00:00:00').getDay()] : '';
+    $('date-badge').title = S.date ? `${S.date}（星期${wk}）` : '';
+  }
+  async function setDate(d) {
+    if (!isDate(d)) return;
+    clearTimeout(syncTimer);
+    if (sheetReady && S.date && sigOf(sheetRows()) !== lastSig) await pushSync();   // 先把目前這天沒存的存好
+    for (let i = 0; i < 50 && syncing; i++) await new Promise(r => setTimeout(r, 200));
+    if (d !== S.date) { S.date = d; S.prizes = []; S.pending = null; }
+    sheetReady = false; lastSig = null;
+    try { history.replaceState(null, '', location.pathname + '?date=' + encodeURIComponent(d)); } catch (e) {}
+    showDate(); renderAll(); pullSheet();
+  }
+  async function openDateDialog() {
+    if (spinning) return;
+    if (adjusting) { toast('請先按「完成調整」'); return; }
+    $('date-input').value = S.date || today();
+    $('btn-date-cancel').style.display = S.date ? '' : 'none';
+    const list = $('d-list'); list.innerHTML = '<span style="color:#a99e90;font-size:.84rem">讀取中…</span>';
+    $('date-overlay').classList.add('show');
+    try {
+      const json = await (await fetch(GAS_URL + '?action=getLotteryDates', { cache: 'no-store' })).json();
+      list.innerHTML = '';
+      (json.status === 'ok' ? json.data : []).forEach(x => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'd-day' + (x.date === S.date ? ' on' : '');
+        b.innerHTML = '<b></b><small></small>';
+        b.querySelector('b').textContent = x.date;
+        b.querySelector('small').textContent = `${x.count} 項禮品・已抽 ${x.drawn} 項`;
+        b.addEventListener('click', () => { $('date-overlay').classList.remove('show'); setDate(x.date); });
+        list.appendChild(b);
+      });
+    } catch (e) { list.innerHTML = ''; }
+  }
+  $('date-badge').addEventListener('click', openDateDialog);
+  $('btn-date-ok').addEventListener('click', () => {
+    const d = $('date-input').value; if (!isDate(d)) { $('date-input').focus(); return; }
+    $('date-overlay').classList.remove('show'); setDate(d);
+  });
+  $('btn-date-cancel').addEventListener('click', () => $('date-overlay').classList.remove('show'));
+
+  // ══ 禮品照片（新增）══
+  //  照片存在雲端硬碟「社工科抽獎禮品照片」資料夾，Sheet 的「圖片」欄存連結
+  const isRef = x => !/^(https?:|data:)/.test(x);
+  function photoSrc(x, w) { return isRef(x) ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(x)}&sz=w${w}` : x; }
+  function setImg(img, p, w) {   // p：禮品；先用剛上傳的預覽，沒有就用雲端硬碟縮圖
+    const x = p._preview || p.photo;
+    img.dataset.fb = '';
+    img.onerror = () => {
+      if (img.dataset.fb || !isRef(x)) return;
+      img.dataset.fb = '1'; img.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(x)}=w${w}`;
+    };
+    img.src = photoSrc(x, w);
+  }
+  const hasPhoto = p => !!(p && (p.photo || p._preview));
+  function viewPhoto(p) { if (!hasPhoto(p)) return; setImg($('pv-img'), p, 1600); $('photo-viewer').classList.add('show'); }
+  $('photo-viewer').addEventListener('click', () => $('photo-viewer').classList.remove('show'));
+
+  function compressImage(file, maxSide = 1600, quality = 0.85) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  let photoTarget = null;                    // 要上傳照片的禮品；null＝新增列
+  let addPhoto = { ref: '', _preview: '' };  // 新增列先選好的照片
+  function pickPhoto(target) { photoTarget = target; $('photo-file').value = ''; $('photo-file').click(); }
+  $('photo-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const target = photoTarget || addPhoto;
+    let data;
+    try { data = await compressImage(f); } catch (err) { toast('這張照片無法讀取，請改用 JPG 或 PNG'); return; }
+    const prevPreview = target._preview || '';
+    target._preview = data; target._uploading = true; renderTable(); renderNow();
+    try {
+      const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ action: 'uploadLotteryPhoto', date: S.date, prize: target.text || $('add-gift-input')?.value || '禮品', data, mime: 'image/jpeg' }) });
+      const json = await res.json();
+      if (json.status !== 'ok' || !json.id) throw new Error(json.error || json.message || '');
+      if (target === addPhoto) addPhoto.ref = json.id; else target.photo = json.id;
+      toast('照片已上傳');
+    } catch (err) {
+      target._preview = prevPreview;   // 上傳失敗：恢復原本的照片
+      toast(/未知的動作/.test(err.message) ? '⚠ Apps Script 還沒更新，照片沒有存到' : '⚠ 照片上傳失敗，請再試一次');
+    }
+    target._uploading = false;
+    renderAll();
+  });
 
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -791,8 +981,20 @@
         ctl.append(
           mkBtn('▲', '往上移', i === 0, () => move(i, -1)),
           mkBtn('▼', '往下移', i === S.prizes.length - 1, () => move(i, 1)),
-          mkBtn('✕', '刪除這個禮品', false, () => delPrize(i), 'del'));
+          mkBtn('✕', '刪除這個禮品', false, () => delPrize(i), 'del'),
+          mkBtn(p._uploading ? '…' : '📷', hasPhoto(p) ? '更換禮品照片' : '上傳禮品照片', !!p._uploading, () => pickPhoto(p), 'ph'));
         card.append(inp, ctl);
+        if (hasPhoto(p)) {   // 照片縮圖，右上角 ✕ 移除照片
+          const wrap = document.createElement('span'); wrap.className = 'th-wrap';
+          const th = document.createElement('img'); th.className = 'thumb'; th.alt = ''; setImg(th, p, 200);
+          th.addEventListener('click', () => viewPhoto(p));
+          wrap.appendChild(th);
+          if (!p._uploading) wrap.appendChild(mkBtn('✕', '移除禮品照片', false, () => {
+            if (!confirm(`要移除「${p.text}」的照片嗎？`)) return;
+            p.photo = ''; p._preview = ''; renderAll();
+          }, 'th-x'));
+          card.insertBefore(wrap, inp);
+        }
 
         const wrap = document.createElement('div'); wrap.className = 'nm-edit';
         const nm = document.createElement('input');
@@ -804,6 +1006,7 @@
       } else {
         const gt = document.createElement('span'); gt.className = 'gt'; gt.textContent = p.text;
         card.appendChild(gt);
+        if (hasPhoto(p)) { const th = document.createElement('img'); th.className = 'thumb'; th.alt = p.text + ' 照片'; setImg(th, p, 200); th.addEventListener('click', () => viewPhoto(p)); card.appendChild(th); }
         if (p === nxt) { const tag = document.createElement('span'); tag.className = 'now-tag'; tag.textContent = '本輪'; card.appendChild(tag); }
         const w = document.createElement('span');
         if (p.winner) { w.className = 'win-name'; w.textContent = p.winner.name; }
@@ -820,21 +1023,31 @@
       const td1 = document.createElement('td'); td1.colSpan = 2;
       const box = document.createElement('div'); box.className = 'add-gift';
       const inp = document.createElement('input'); inp.placeholder = '新增禮品名稱'; inp.id = 'add-gift-input';
+      inp.value = addDraft; inp.addEventListener('input', () => { addDraft = inp.value; });
       const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '＋ 新增';
+      const phb = document.createElement('button'); phb.type = 'button'; phb.className = 'ph-add';
+      phb.textContent = addPhoto._uploading ? '上傳中…' : (addPhoto._preview ? '📷 換' : '📷 照片'); phb.disabled = !!addPhoto._uploading;
+      phb.addEventListener('click', () => pickPhoto(null));
       const add = () => {
         const v = inp.value.trim(); if (!v) { inp.focus(); return; }
-        S.prizes.push({ id: uid(), text: v, date: today(), winner: null }); renderAll();
+        if (addPhoto._uploading) { toast('照片還在上傳，請稍等一下'); return; }
+        S.prizes.push({ id: uid(), text: v, photo: addPhoto.ref || '', _preview: addPhoto._preview || '', winner: null });
+        addPhoto = { ref: '', _preview: '' }; addDraft = '';
+        renderAll();
         const again = $('add-gift-input'); if (again) again.focus();
       };
       btn.addEventListener('click', add);
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-      box.append(inp, btn); td1.appendChild(box);
+      box.append(inp);
+      if (addPhoto._preview) { const pv = document.createElement('img'); pv.className = 'ph-prev'; pv.src = addPhoto._preview; pv.alt = ''; box.append(pv); }
+      box.append(phb, btn); td1.appendChild(box);
       const hint = document.createElement('div'); hint.className = 'add-hint'; hint.style.marginTop = '6px';
-      hint.textContent = '姓名欄留空＝還沒抽；在姓名欄輸入名字，也可以直接指定得獎者';
+      hint.textContent = '可以先按「📷 照片」選禮品照片再按新增；姓名欄留空＝還沒抽，輸入名字可以直接指定得獎者';
       td1.appendChild(hint);
       tr.appendChild(td1); body.appendChild(tr);
     }
   }
+  let addDraft = '';   // 新增列打到一半的禮品名稱（重畫表格時保留）
   function mkBtn(txt, label, disabled, fn, cls, plain) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = txt; b.title = label; b.setAttribute('aria-label', label);
@@ -862,11 +1075,11 @@
     }
     if (old) {   // 修改姓名（例如打錯字）
       if (S.pending === old.name) { S.pool = S.pool.map(x => x === old.name ? v : x); S.pending = v; }
-      old.name = v; p.date = today();
+      old.name = v;
     } else {     // 新增：如果這個人在輪盤上，就從輪盤拿掉，避免重複中獎
       const onWheel = S.pool.includes(v);
       if (onWheel) { S.pool = S.pool.filter(x => x !== v); if (S.pending === v) S.pending = null; }
-      p.winner = { name: v, fromWheel: onWheel }; p.date = today();
+      p.winner = { name: v, fromWheel: onWheel };
     }
     renderAll();
   }
@@ -936,7 +1149,16 @@
     const p = nextPrize(), el = $('now-prize'), span = el.querySelector('span');
     el.classList.toggle('off', !p);
     span.textContent = p ? p.text : (S.prizes.length ? '禮品都抽完了' : '請先新增禮品');
-    const canSpin = !!p && S.pool.some(n => n !== S.pending);
+    // 本輪禮品的照片（新增）
+    const fig = $('prize-photo');
+    if (hasPhoto(p)) {
+      const img = $('prize-photo-img');
+      const key = (p._preview || p.photo);
+      if (fig.dataset.key !== key) { setImg(img, p, 800); fig.dataset.key = key; fig.classList.remove('show'); void fig.offsetWidth; }
+      $('prize-photo-cap').textContent = p.text;
+      fig.classList.add('show'); fig.onclick = () => viewPhoto(p);
+    } else { fig.classList.remove('show'); fig.dataset.key = ''; }
+    const canSpin = !!p && !!S.date && S.pool.some(n => n !== S.pending);
     $('btn-spin').disabled = spinning || !canSpin;
     $('btn-spin').textContent = spinning ? '抽獎中…' : '開始抽獎';
   }
@@ -1035,6 +1257,7 @@
     if (spinning) return;
     if (adjusting) { toast('請先按「完成調整」'); return; }
     const prize = nextPrize();
+    if (!S.date) { openDateDialog(); return; }
     if (!prize) { toast(S.prizes.length ? '禮品都抽完了' : '請先按「調整」新增禮品'); return; }
     // 上一輪抽中的人，這一輪開始時從輪盤上消失
     if (S.pending) { S.pool = S.pool.filter(n => n !== S.pending); S.pending = null; }
@@ -1062,7 +1285,7 @@
       if (t < 1) { requestAnimationFrame(frame); return; }
       S.rot = mod(start + delta, TAU);
       const name = S.pool[idxAt(S.rot, n)];
-      prize.winner = { name, fromWheel: true }; prize.date = today();
+      prize.winner = { name, fromWheel: true };
       S.pending = name;
       spinning = false; document.body.classList.remove('spinning');
       renderAll();
@@ -1080,6 +1303,8 @@
     $('w-label').textContent = `第 ${i + 1} 項禮品`;
     $('w-prize').textContent = prize.text;
     $('w-name').textContent = name;
+    if (hasPhoto(prize)) { setImg($('w-photo-img'), prize, 800); $('w-photo').classList.add('show'); }
+    else $('w-photo').classList.remove('show');
     $('win-overlay').classList.add('show');
     $('btn-win-ok').focus();
     if (reduceMotion) return;
@@ -1099,13 +1324,14 @@
   function closeWin() { $('win-overlay').classList.remove('show'); }
   $('btn-win-ok').addEventListener('click', closeWin);
   $('win-overlay').addEventListener('click', e => { if (e.target.id === 'win-overlay') closeWin(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWin(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeWin(); $('photo-viewer').classList.remove('show'); } });
 
   // 換頁回來或視窗大小改變時重畫
   let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => drawWheel(), 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawWheel());
-  renderAll();
-  pullSheet();
+  // 從後台選好日期進來：?date=2026-12-24；沒有帶日期就先問
+  if (isDate(qDate)) setDate(qDate);
+  else { showDate(); renderAll(); openDateDialog(); setSync('', '請先選擇抽獎日期'); }
 </script>
 </body>
 </html>
