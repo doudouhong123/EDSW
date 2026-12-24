@@ -1218,13 +1218,13 @@
       const pad = Math.max(10, r * 0.06);
       for (let i = 0; i < n; i++) {
         const mid = rot + (i + 0.5) * seg;
-        const flip = Math.cos(mid) < 0;   // 左半邊：字轉正，不會倒過來
-        c.save(); c.translate(cx, cx); c.rotate(flip ? mid + Math.PI : mid);
+        // （修改）名字一律沿著半徑、從中心往外排，轉動時方向固定，不會左右翻來翻去
+        c.save(); c.translate(cx, cx); c.rotate(mid);
         const isP = names[i] === S.pending;
         c.fillStyle = isP ? '#7a3a1e' : '#fffaf0';
         c.shadowColor = isP ? 'transparent' : 'rgba(40,25,10,0.35)'; c.shadowBlur = 2; c.shadowOffsetY = 1;
-        c.textAlign = flip ? 'left' : 'right';
-        c.fillText(fitText(c, names[i], r * 0.6), flip ? -(r - pad) : r - pad, 0);
+        c.textAlign = 'right';
+        c.fillText(fitText(c, names[i], r * 0.6), r - pad, 0);
         c.restore();
       }
       // 剛抽中的人：金框
